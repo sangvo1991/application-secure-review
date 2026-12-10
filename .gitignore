@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Review output and imported evidence may contain confidential application data.
+Knowledge/
+secure-review-runs/
+*.mht
+*.mhtml
+*.har
+*.log
+
+# Local credentials and keys must not enter a public repository.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx

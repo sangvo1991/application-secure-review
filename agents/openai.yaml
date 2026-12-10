@@ -1,0 +1,4 @@
+interface:
+  display_name: "Secure Review"
+  short_description: "Evidence-gated white-box security reviews"
+  default_prompt: "Use $secure-review to perform an evidence-gated white-box security review of this project."

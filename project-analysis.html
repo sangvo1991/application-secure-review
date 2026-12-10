@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Secure Review — Project Analysis</title>
+  <style>
+    :root { --ink:#172235; --muted:#526176; --line:#d9e2ed; --paper:#fff; --wash:#f4f7fb; --blue:#1d4ed8; --blue-soft:#eaf0ff; --teal:#087f72; --amber:#9a5b00; --amber-soft:#fff5df; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--wash); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+    a { color:var(--blue); text-underline-offset:2px; }
+    a:hover { text-decoration-thickness:2px; }
+    code,pre { font:0.92em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    code { overflow-wrap:anywhere; }
+    pre { margin:0; padding:1rem 1.2rem; overflow:auto; border-radius:10px; color:#e5efff; background:#14243c; }
+    h1,h2,h3 { line-height:1.2; letter-spacing:-.025em; }
+    h1 { margin:.35rem 0 .8rem; font-size:clamp(2.3rem,5vw,4.2rem); }
+    h2 { margin:0 0 1rem; font-size:1.7rem; }
+    h3 { margin:0 0 .55rem; font-size:1.09rem; }
+    p { margin:.55rem 0 1rem; }
+    ul,ol { margin:.5rem 0 1rem; padding-left:1.35rem; }
+    li + li { margin-top:.28rem; }
+    .page { max-width:1240px; margin:0 auto; padding:0 1.3rem 5rem; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 0; color:var(--muted); font-size:.86rem; }
+    .topbar strong { color:var(--ink); letter-spacing:.08em; text-transform:uppercase; }
+    .topbar span { text-align:right; }
+    .hero { padding:3.2rem clamp(1.5rem,4vw,3.2rem); border-radius:18px; background:linear-gradient(115deg,#132742 5%,#194381 75%,#196a76); color:#fff; box-shadow:0 16px 35px rgba(18,46,78,.12); }
+    .hero p { max-width:800px; color:#e3eeff; font-size:1.12rem; }
+    .eyebrow { margin:0; color:#b9d9ff!important; font-size:.82rem!important; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+    .hero .meta { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.55rem; }
+    .hero .meta span { padding:.28rem .72rem; border:1px solid rgba(255,255,255,.35); border-radius:999px; color:#fff; background:rgba(255,255,255,.09); font-size:.8rem; }
+    .layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:2.2rem; margin-top:2rem; }
+    .toc { position:sticky; top:1.4rem; align-self:start; padding:1rem 0; }
+    .toc strong { display:block; margin:0 0 .55rem .65rem; color:var(--muted); font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; }
+    .toc a { display:block; padding:.38rem .65rem; border-radius:6px; color:#40516a; text-decoration:none; font-size:.88rem; }
+    .toc a:hover,.toc a:focus { color:var(--blue); background:var(--blue-soft); }
+    main { min-width:0; }
+    section { margin:0 0 1.25rem; padding:1.65rem 1.8rem; border:1px solid var(--line); border-radius:14px; background:var(--paper); box-shadow:0 3px 12px rgba(20,43,70,.035); scroll-margin-top:1.2rem; }
+    .lead { color:#334761; font-size:1.08rem; }
+    .metrics,.card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
+    .metric,.card { min-width:0; padding:1rem 1.1rem; border:1px solid var(--line); border-radius:10px; background:#fbfdff; }
+    .metric b { display:block; font-size:1.55rem; line-height:1.2; }
+    .metric span,.small { color:var(--muted); font-size:.86rem; }
+    .card p:last-child { margin-bottom:0; }
+    .callout { padding:.9rem 1.1rem; border-left:4px solid var(--blue); border-radius:0 8px 8px 0; background:var(--blue-soft); }
+    .callout.amber { border-color:#d59b2c; background:var(--amber-soft); }
+    .flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; margin:1.15rem 0; }
+    .step { position:relative; min-height:118px; padding:1rem 1.05rem; border:1px solid #b9cae2; border-radius:10px; background:#f8fbff; }
+    .step .n { display:inline-block; margin-bottom:.35rem; color:var(--teal); font-size:.75rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .step b { display:block; }
+    .step p { margin:.3rem 0 0; color:var(--muted); font-size:.87rem; }
+    .workflow-figure { margin:1.25rem 0 1.6rem; border:1px solid #c8d9ed; border-radius:12px; background:#f8fbff; }
+    .workflow-scroll { overflow-x:auto; padding:.35rem; }
+    .workflow-scroll:focus { outline:2px solid #7da9ff; outline-offset:2px; }
+    .workflow-map { display:block; width:100%; min-width:920px; height:auto; font-family:inherit; }
+    .workflow-card { fill:#fff; stroke:#b5cae4; stroke-width:1.5; }
+    .workflow-map a:hover .workflow-card,.workflow-map a:focus .workflow-card { stroke:var(--blue); stroke-width:2.5; }
+    .workflow-dot { fill:#1d4ed8; }
+    .workflow-number { fill:#fff; font-size:13px; font-weight:800; }
+    .workflow-title { fill:#172235; font-size:18px; font-weight:700; }
+    .workflow-detail { fill:#526176; font-size:13px; }
+    .workflow-arrow { fill:none; stroke:#5b7da9; stroke-width:2.5; stroke-linecap:round; }
+    .workflow-figure figcaption { padding:.15rem 1rem .8rem; color:var(--muted); font-size:.84rem; }
+    .dataflow { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:1rem 0; }
+    .dataflow span { padding:.5rem .7rem; border:1px solid #bdd0e8; border-radius:7px; background:#f7faff; font: .84em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    .dataflow i { color:#7392b7; font-style:normal; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:.91rem; }
+    th,td { padding:.72rem .85rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:#3c506d; background:#f3f7fc; font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:0; }
+    tr:hover td { background:#fafcff; }
+    .tag { display:inline-block; padding:.13rem .5rem; border-radius:999px; color:#164593; background:#e9f0ff; font-size:.74rem; font-weight:700; white-space:nowrap; }
+    .tag.green { color:#086d60; background:#e5f6f2; }
+    .tag.gold { color:#875400; background:#fff0ce; }
+    .tag.red { color:#9b1c1c; background:#fde8e8; }
+    .bar { display:inline-block; height:.6rem; border-radius:3px; background:#5b7da9; vertical-align:middle; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .card.good { border-left:4px solid var(--teal); }
+    .file-filter { width:100%; max-width:390px; margin:0 0 1rem; padding:.65rem .8rem; border:1px solid #afc0d5; border-radius:8px; color:var(--ink); background:#fff; font:inherit; }
+    .file-filter:focus { outline:2px solid #7da9ff; outline-offset:2px; }
+    details { margin:.65rem 0; border:1px solid var(--line); border-radius:9px; background:#fff; }
+    details summary { padding:.7rem .9rem; cursor:pointer; font-weight:650; }
+    details > div { padding:0 .95rem .9rem; }
+    .footer { margin:2rem 0 0; color:var(--muted); font-size:.84rem; }
+    @media(max-width:900px) { .layout { grid-template-columns:1fr; gap:.8rem; } .toc { position:static; display:flex; flex-wrap:wrap; gap:.1rem; padding:0; } .toc strong { width:100%; } .metrics,.card-grid,.flow { grid-template-columns:1fr 1fr; } }
+    @media(max-width:600px) { .page { padding:0 .7rem 3rem; } .topbar { display:block; } .topbar span { display:block; text-align:left; } section { padding:1.2rem; } .metrics,.card-grid,.flow { grid-template-columns:1fr; } }
+    @media print { body { background:#fff; } .page { max-width:none; } .hero { color:#172235; background:#fff; border:1px solid #ccd7e6; box-shadow:none; } .hero p,.eyebrow { color:#334761!important; } .hero .meta span { color:#172235; border-color:#ccd7e6; } .layout { display:block; } .toc,.file-filter { display:none; } .workflow-map { min-width:0; } section { break-inside:avoid; box-shadow:none; } a { color:#172235; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar"><strong>Project analysis</strong><span>Local repository review · 10 December 2026 · working tree snapshot</span></div>
+    <header class="hero">
+      <p class="eyebrow">Secure Review / Codex + Claude Code</p>
+      <h1>A review workflow as code</h1>
+      <p>This repository packages a repeatable method for white-box application security reviews. The agent performs investigative reasoning; local Python tools track source scope, evidence, lifecycle state, validation, and report generation.</p>
+      <div class="meta"><span>Python standard library</span><span>Git-backed source inventory</span><span>JSON canonical records</span><span>Static HTML output</span></div>
+    </header>
+    <div class="layout">
+      <nav class="toc" aria-label="Report sections">
+        <strong>Contents</strong>
+        <a href="#summary">At a glance</a><a href="#architecture">Architecture</a><a href="#method">End-to-end method</a><a href="#modes">Review modes</a><a href="#data">Data and state</a><a href="#implementation">Implementation</a><a href="#files">File map</a><a href="#operation">How to operate it</a><a href="#quality">Tests and constraints</a><a href="#metrics">Code metrics</a><a href="#strengths">Strengths</a><a href="#review">Review findings</a><a href="#changes">Changes applied</a><a href="#roadmap">Contribution roadmap</a><a href="#sources">Source basis</a>
+      </nav>
+      <main>
+        <section id="summary">
+          <h2>At a glance</h2>
+          <p class="lead"><strong>Purpose:</strong> help a reviewer reach evidence-backed conclusions while keeping source completeness, review breadth, uncertainty, and runtime verification distinct. The package runs inside an AI coding host and invokes local helper scripts; its repository contains no application server.</p>
+          <div class="metrics">
+            <div class="metric"><b>6</b><span>workflow modes</span></div>
+            <div class="metric"><b>10</b><span>production Python CLI/helper files</span></div>
+            <div class="metric"><b>87</b><span>repository tests passed on 10 December 2026</span></div>
+          </div>
+          <p class="small">The source set contains the core skill instructions, 16 reference guides, 13 Python files, a template, and skill metadata.</p>
+          <div class="callout"><strong>Operating model.</strong> <a href="SKILL.md">SKILL.md</a> defines the procedure. <a href="references/artifact-contract.md">The artifact contract</a> defines the records. The scripts create, check, and render those records. The reviewer still decides how the target application works and what the evidence proves.</div>
+        </section>
+
+        <section id="architecture">
+          <h2>Architecture</h2>
+          <div class="card-grid">
+            <div class="card"><h3>Instruction layer</h3><p><a href="SKILL.md">SKILL.md</a> is the top-level workflow. The <a href="references/project-intake.md">reference guides</a> provide contracts and conditional methods for Git, authorization, LLM systems, live testing, and reporting.</p></div>
+            <div class="card"><h3>Execution layer</h3><p><a href="scripts/session_state.py">session_state.py</a> manages scope and checkpoint transitions. Other Python scripts select Git revisions, inventory tracked source, initialize and validate JSON, merge challenges, and render the report site.</p></div>
+            <div class="card"><h3>Evidence layer</h3><p>A review's <code>Knowledge/</code> directory stores canonical JSON. The <code>site/</code> directory is regenerated from those facts. An optional external session harness stores classification, checkpoint, and a small host-specific bootstrap.</p></div>
+          </div>
+          <div class="dataflow" aria-label="Primary flow"><span>Repository / ticket / MHTML / diff</span><i>→</i><span>Scope classification</span><i>→</i><span>Pinned source + inventory</span><i>→</i><span>Evidence records</span><i>→</i><span>Validation</span><i>→</i><span>HTML site</span></div>
+          <p>Git, configured ticket services, wiki, Jira, GitHub MCP, and Burp are optional or conditional input channels. The local scripts use Python's standard library and Git's command-line interface; this repository has no Python dependency manifest or lockfile. <a href="agents/openai.yaml">agents/openai.yaml</a> supplies skill display metadata.</p>
+        </section>
+
+        <section id="method">
+          <h2>End-to-end method</h2>
+          <p>The workflow moves through explicit gates. A missing source file or unverified prerequisite remains visible as a gap; it is not silently treated as a clean result.</p>
+          <figure class="workflow-figure">
+            <div class="workflow-scroll" tabindex="0" aria-label="Scrollable workflow diagram">
+              <svg class="workflow-map" viewBox="0 0 1020 395" role="img" aria-labelledby="workflow-title workflow-description" xmlns="http://www.w3.org/2000/svg">
+                <title id="workflow-title">Secure Review workflow</title>
+                <desc id="workflow-description">Nine steps follow the arrows: intake, source, context, coverage, investigation, eligibility, corroboration, verification, and delivery. Select a step for its explanation below.</desc>
+                <defs><marker id="workflow-arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#5b7da9"/></marker></defs>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M303 73 H360"/>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M653 73 H710"/>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M860 119 V148"/>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M717 198 H657"/>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M367 198 H307"/>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M160 244 V273"/>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M303 323 H360"/>
+                <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M653 323 H710"/>
+                <a href="#step-01" aria-label="Step 1: Intake"><g transform="translate(20 30)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">01</text><text class="workflow-title" x="61" y="32">Intake</text><text class="workflow-detail" x="61" y="57">Classify project and components</text></g></a>
+                <a href="#step-02" aria-label="Step 2: Source"><g transform="translate(370 30)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">02</text><text class="workflow-title" x="61" y="32">Source</text><text class="workflow-detail" x="61" y="57">Pin revisions and record gaps</text></g></a>
+                <a href="#step-03" aria-label="Step 3: Context"><g transform="translate(720 30)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">03</text><text class="workflow-title" x="61" y="32">Context</text><text class="workflow-detail" x="61" y="57">Map actors, data, and trust</text></g></a>
+                <a href="#step-04" aria-label="Step 4: Coverage"><g transform="translate(720 155)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">04</text><text class="workflow-title" x="61" y="32">Coverage</text><text class="workflow-detail" x="61" y="57">Map surfaces and risk families</text></g></a>
+                <a href="#step-05" aria-label="Step 5: Investigation"><g transform="translate(370 155)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">05</text><text class="workflow-title" x="61" y="32">Investigation</text><text class="workflow-detail" x="61" y="57">Trace inputs, controls, and sinks</text></g></a>
+                <a href="#step-06" aria-label="Step 6: Eligibility"><g transform="translate(20 155)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">06</text><text class="workflow-title" x="61" y="32">Eligibility</text><text class="workflow-detail" x="61" y="57">Decide the evidence status</text></g></a>
+                <a href="#step-07" aria-label="Step 7: Corroboration"><g transform="translate(20 280)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">07</text><text class="workflow-title" x="61" y="32">Corroboration</text><text class="workflow-detail" x="61" y="57">Challenge and cross-reference</text></g></a>
+                <a href="#step-08" aria-label="Step 8: Verification"><g transform="translate(370 280)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">08</text><text class="workflow-title" x="61" y="32">Verification</text><text class="workflow-detail" x="61" y="57">Plan or run authorized tests</text></g></a>
+                <a href="#step-09" aria-label="Step 9: Delivery"><g transform="translate(720 280)"><rect class="workflow-card" width="280" height="88" rx="12"/><circle class="workflow-dot" cx="31" cy="29" r="19"/><text class="workflow-number" x="31" y="34" text-anchor="middle">09</text><text class="workflow-title" x="61" y="32">Delivery</text><text class="workflow-detail" x="61" y="57">Validate JSON and render HTML</text></g></a>
+              </svg>
+            </div>
+            <figcaption>Follow the arrows from 01 to 09. Select a step for details. Live verification requires separate authorization.</figcaption>
+          </figure>
+          <div class="flow">
+            <div class="step" id="step-01"><span class="n">01 · Intake</span><b>Classify the project</b><p>Normalize ticket and repository evidence; decide whether components form one system or separate projects. Ambiguous grouping stops before review.</p></div>
+            <div class="step" id="step-02"><span class="n">02 · Source</span><b>Pin a revision</b><p>Fetch Git, resolve the selected branch or target commit, record worktree state and source availability, then use immutable commit IDs for source claims.</p></div>
+            <div class="step" id="step-03"><span class="n">03 · Context</span><b>Understand the system</b><p>Record actors, architecture, sensitive data, environments, integrations, and trust boundaries before prioritizing paths.</p></div>
+            <div class="step" id="step-04"><span class="n">04 · Coverage</span><b>Create obligations</b><p>Inventory tracked paths and registration hints. Link each component, surface, and applicable risk family to a disposition and evidence.</p></div>
+            <div class="step" id="step-05"><span class="n">05 · Investigation</span><b>Trace candidate issues</b><p>Follow input and control flow through parsing, controls, sensitive operations, and impact. Preserve counterevidence and unknowns.</p></div>
+            <div class="step" id="step-06"><span class="n">06 · Eligibility</span><b>Decide evidence status</b><p>Confirm only with an eligible actor, controlled input, entry point, processing, reviewed controls, sink, and concrete unauthorized impact.</p></div>
+            <div class="step" id="step-07"><span class="n">07 · Corroboration</span><b>Challenge and cross-reference</b><p>Use an independent reviewer only when available and authorized. Search Jira for duplicates or existing risk records when available.</p></div>
+            <div class="step" id="step-08"><span class="n">08 · Verification</span><b>Plan bounded tests</b><p>Produce finding-specific baseline and test requests. Live requests require explicit authorization and a named non-production target.</p></div>
+            <div class="step" id="step-09"><span class="n">09 · Delivery</span><b>Validate and render</b><p>Check artifact schemas, coverage links, source claims, and report links; render six static HTML pages from the JSON bundle.</p></div>
+          </div>
+          <div class="callout amber"><strong>Two separate completion questions:</strong> “Was the source acquired?” and “Was every in-scope surface reviewed?” The manifest, inventory, and coverage files answer these separately. Live verification has a third, separate status.</div>
+        </section>
+
+        <section id="modes">
+          <h2>Review modes</h2>
+          <div class="table-wrap"><table><thead><tr><th>Mode</th><th>Intended work</th><th>Typical output</th></tr></thead><tbody>
+            <tr><td><span class="tag">full</span></td><td>Context, broad source review, challenge, Jira cross-reference, and test design.</td><td>Complete artifact bundle and manual testing guide.</td></tr>
+            <tr><td><span class="tag">static</span></td><td>Context and source analysis without live requests.</td><td>Source-qualified findings and coverage.</td></tr>
+            <tr><td><span class="tag">diff</span></td><td>Inspect a selected base/head change and surrounding controls.</td><td>Change-scoped findings and coverage.</td></tr>
+            <tr><td><span class="tag">challenge</span></td><td>Reassess existing structured findings against source and counterevidence.</td><td>Challenge dispositions.</td></tr>
+            <tr><td><span class="tag green">verify</span></td><td>Perform authorized, bounded non-production verification.</td><td>Sanitized observations in <code>verification.json</code>.</td></tr>
+            <tr><td><span class="tag gold">report</span></td><td>Validate existing records and regenerate HTML.</td><td>Six-page <code>site/</code>.</td></tr>
+          </tbody></table></div>
+          <p class="small">The mode expresses the work requested. A <code>full</code> workflow does not itself prove that a whole product was in scope; the scope kind is recorded separately as <code>SYSTEM</code>, <code>TICKET</code>, <code>PATHS</code>, or <code>DIFF</code>.</p>
+        </section>
+
+        <section id="data">
+          <h2>Data and lifecycle model</h2>
+          <h3>Canonical review bundle</h3>
+          <div class="table-wrap"><table><thead><tr><th>Artifact</th><th>Responsibility</th></tr></thead><tbody>
+            <tr><td><code>review-manifest.json</code></td><td>Project, mode, scope, revision, tool capabilities, consulted sources, and per-repository source acquisition.</td></tr>
+            <tr><td><code>context.json</code></td><td>Purpose, architecture, actors, data, environments, integrations, trust boundaries, and gaps.</td></tr>
+            <tr><td><code>surface-inventory.json</code></td><td>Source-derived path groups, entry hints, repository trees, and inclusion or deferral decisions.</td></tr>
+            <tr><td><code>coverage.json</code></td><td>Surfaces and risk families, their dispositions, decisive controls, evidence, unknowns, and linked review units.</td></tr>
+            <tr><td><code>findings.json</code></td><td>Candidate and confirmed issues with evidence chains, reach, severity, likelihood, exposure, and remediation.</td></tr>
+            <tr><td><code>test-plan.json</code></td><td>Authorized access lanes, exact baseline/test requests, decision oracles, and cleanup.</td></tr>
+            <tr><td><code>challenge.json</code>, <code>jira-cross-reference.json</code>, <code>verification.json</code></td><td>Independent challenge, issue tracking comparison, and live observations when applicable.</td></tr>
+          </tbody></table></div>
+          <h3 style="margin-top:1.4rem">Session state</h3>
+          <p><a href="scripts/session_state.py">session_state.py</a> maintains a <code>scope-classification.json</code> and a version 2 <code>checkpoint.json</code>. A project gets one session identity. Work units move <code>PENDING → ACTIVE → DONE/BLOCKED/INVALIDATED</code>; independently dispatched work is recorded separately. Checkpoints use file locking, atomic writes, artifact hashes, revision checks, and an explicit seal before handoff or completion.</p>
+          <p>The lifecycle phases are <code>INTAKE → CONTEXT → COVERAGE → DISCOVERY → ELIGIBILITY → CHALLENGE → JIRA → TEST_PLAN → VERIFICATION → REPORTING → COMPLETE</code>. The rolling checkpoint profile allows continued work without treating historical unit counts as a stopping condition.</p>
+          <h3 style="margin-top:1.4rem">Finding decisions</h3>
+          <div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+            <tr><td><code>CANDIDATE</code></td><td>A plausible path still lacks a load-bearing proof link.</td></tr><tr><td><code>CONFIRMED</code></td><td>The complete evidence chain supports an unauthorized impact.</td></tr><tr><td><code>REJECTED</code></td><td>Counterevidence defeats the proposed issue for the assessed conditions.</td></tr><tr><td><code>DEFERRED</code></td><td>A named unavailable fact blocks a reliable decision.</td></tr><tr><td><code>INFO</code></td><td>Governance or defense-in-depth advice without an established exploit path.</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section id="implementation">
+          <h2>Implementation mechanics</h2>
+          <div class="card-grid">
+            <div class="card"><h3>Revision selection</h3><p><a href="scripts/select_revision.py">select_revision.py</a> fetches the remote, resolves its default branch, honors explicit user or deployment targets, and records why a <code>main</code>/<code>master</code> fallback was selected. It reports a commit without switching the worktree.</p></div>
+            <div class="card"><h3>Source inventory</h3><p><a href="scripts/review_inventory.py">review_inventory.py</a> uses <code>git ls-tree</code> and pinned blobs. It groups tracked paths in sets of up to 20 and emits regex-based registration hints. The agent completes framework-aware discovery and dispositions.</p></div>
+            <div class="card"><h3>Validation</h3><p><a href="scripts/review_common.py">review_common.py</a> checks schema, finding proof, source provenance, coverage links, context, test plans, reference dispositions, and completion gates. <a href="scripts/validate_review.py">validate_review.py</a> exposes the check as a CLI.</p></div>
+            <div class="card"><h3>Report generation</h3><p><a href="scripts/render_reports.py">render_reports.py</a> reads validated JSON and fills <a href="assets/report-template.html">report-template.html</a>. It generates overview, coverage, data flow, environments, findings, and testing pages.</p></div>
+            <div class="card"><h3>Challenge merge</h3><p><a href="scripts/merge_challenges.py">merge_challenges.py</a> validates isolated reviewer outputs, rejects duplicate finding IDs, sorts results deterministically, and writes the canonical challenge record.</p></div>
+            <div class="card"><h3>Link check</h3><p><a href="scripts/check_report_links.py">check_report_links.py</a> parses generated pages and checks local targets, anchors, and duplicate HTML IDs after rendering.</p></div>
+          </div>
+          <p class="small">The source inventory's regex detections are discovery hints. The decisive application analysis is described in <a href="references/finding-eligibility.md">finding-eligibility.md</a> and performed by the reviewer, using actual source and deployment evidence.</p>
+        </section>
+
+        <section id="files">
+          <h2>File map</h2>
+          <p>Filter the table to find a file's role. “Workflow” files direct the agent; “Tool” files execute local operations; “Test” files verify those operations.</p>
+          <input id="file-filter" class="file-filter" type="search" placeholder="Filter by path or purpose" aria-label="Filter file map">
+          <div class="table-wrap"><table id="file-table"><thead><tr><th>Path</th><th>Role</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td><a href="README.md"><code>README.md</code></a></td><td>Overview</td><td>Installation, modes, usage, outputs, and development commands.</td></tr>
+            <tr><td><a href="SKILL.md"><code>SKILL.md</code></a></td><td>Workflow</td><td>Primary intake, review, evidence, reporting, and completion instructions.</td></tr>
+            <tr><td><a href="LICENSE"><code>LICENSE</code></a></td><td>License</td><td>Noncommercial use terms and warranty/liability disclaimer.</td></tr>
+            <tr><td><a href=".gitignore"><code>.gitignore</code></a></td><td>Repository config</td><td>Ignores caches, generated reviews, captures, and common credential files.</td></tr>
+            <tr><td><a href="PUBLIC_RELEASE.md"><code>PUBLIC_RELEASE.md</code></a></td><td>Release guide</td><td>Publication checks and clean-history guidance.</td></tr>
+            <tr><td><a href="SECURITY.md"><code>SECURITY.md</code></a></td><td>Policy</td><td>Private vulnerability reporting guidance.</td></tr>
+            <tr><td><a href="agents/openai.yaml"><code>agents/openai.yaml</code></a></td><td>Host metadata</td><td>Skill name, short description, and default invocation prompt.</td></tr>
+            <tr><td><a href="assets/report-template.html"><code>assets/report-template.html</code></a></td><td>Template</td><td>Shared layout and styles for generated report pages.</td></tr>
+            <tr><td><a href="scripts/init_review.py"><code>scripts/init_review.py</code></a></td><td>Tool</td><td>Initialize canonical JSON files and capability states.</td></tr>
+            <tr><td><a href="scripts/select_revision.py"><code>scripts/select_revision.py</code></a></td><td>Tool</td><td>Select a Git source revision and record synchronization provenance.</td></tr>
+            <tr><td><a href="scripts/inventory_sources.py"><code>scripts/inventory_sources.py</code></a></td><td>Tool</td><td>CLI that generates pending inventory entries for a source component.</td></tr>
+            <tr><td><a href="scripts/review_inventory.py"><code>scripts/review_inventory.py</code></a></td><td>Library</td><td>Git tree discovery, registration hints, and inventory validation.</td></tr>
+            <tr><td><a href="scripts/session_state.py"><code>scripts/session_state.py</code></a></td><td>Tool</td><td>Scope classification and checkpoint lifecycle, units, dispatches, sealing, and resume.</td></tr>
+            <tr><td><a href="scripts/review_common.py"><code>scripts/review_common.py</code></a></td><td>Library</td><td>Shared artifact schemas, consistency checks, and completion gates.</td></tr>
+            <tr><td><a href="scripts/validate_review.py"><code>scripts/validate_review.py</code></a></td><td>Tool</td><td>CLI wrapper for artifact and optional checkpoint validation.</td></tr>
+            <tr><td><a href="scripts/merge_challenges.py"><code>scripts/merge_challenges.py</code></a></td><td>Tool</td><td>Merge isolated challenge parts into a deterministic canonical record.</td></tr>
+            <tr><td><a href="scripts/render_reports.py"><code>scripts/render_reports.py</code></a></td><td>Tool</td><td>Render the six-page report site from validated artifacts.</td></tr>
+            <tr><td><a href="scripts/check_report_links.py"><code>scripts/check_report_links.py</code></a></td><td>Tool</td><td>Validate generated local links, anchor references, and IDs.</td></tr>
+            <tr><td><a href="scripts/test_review_tools.py"><code>scripts/test_review_tools.py</code></a></td><td>Test</td><td>Artifact schema, source records, evidence gates, test plan, challenge merge, and report links.</td></tr>
+            <tr><td><a href="scripts/test_session_state.py"><code>scripts/test_session_state.py</code></a></td><td>Test</td><td>Classification, project binding, lifecycle, checkpoint, migration, and resume behavior.</td></tr>
+            <tr><td><a href="scripts/test_completeness.py"><code>scripts/test_completeness.py</code></a></td><td>Test</td><td>Source inventory completeness, coverage, and branch-selection cases.</td></tr>
+            <tr><td><a href="references/project-intake.md"><code>references/project-intake.md</code></a></td><td>Reference</td><td>Input normalization and project grouping decisions.</td></tr>
+            <tr><td><a href="references/context-gathering.md"><code>references/context-gathering.md</code></a></td><td>Reference</td><td>System context, source acquisition, evidence precedence, and trust boundaries.</td></tr>
+            <tr><td><a href="references/git-review.md"><code>references/git-review.md</code></a></td><td>Reference</td><td>Revision selection, synchronization, and diff review.</td></tr>
+            <tr><td><a href="references/session-continuity.md"><code>references/session-continuity.md</code></a></td><td>Reference</td><td>Harness, checkpoint, units, dispatches, and resumption.</td></tr>
+            <tr><td><a href="references/coverage-completeness.md"><code>references/coverage-completeness.md</code></a></td><td>Reference</td><td>Source-derived inventory, coverage dispositions, and completion.</td></tr>
+            <tr><td><a href="references/artifact-contract.md"><code>references/artifact-contract.md</code></a></td><td>Reference</td><td>Canonical JSON structures and cross-file rules.</td></tr>
+            <tr><td><a href="references/finding-eligibility.md"><code>references/finding-eligibility.md</code></a></td><td>Reference</td><td>Proof links, finding states, reach, and severity conditions.</td></tr>
+            <tr><td><a href="references/security-review-checklist.md"><code>references/security-review-checklist.md</code></a></td><td>Reference</td><td>Input, sink, control, business logic, and confidentiality discovery routes.</td></tr>
+            <tr><td><a href="references/discovery-patterns.md"><code>references/discovery-patterns.md</code></a></td><td>Reference</td><td>Framework-aware search patterns for review discovery.</td></tr>
+            <tr><td><a href="references/authz-and-spa.md"><code>references/authz-and-spa.md</code></a></td><td>Reference</td><td>Authentication, authorization, and browser/client trust boundaries.</td></tr>
+            <tr><td><a href="references/llm-security.md"><code>references/llm-security.md</code></a></td><td>Reference</td><td>Model, prompt, tool, retrieval, and output security analysis.</td></tr>
+            <tr><td><a href="references/challenge-and-jira.md"><code>references/challenge-and-jira.md</code></a></td><td>Reference</td><td>Independent reassessment and issue cross-reference method.</td></tr>
+            <tr><td><a href="references/live-verification.md"><code>references/live-verification.md</code></a></td><td>Reference</td><td>Authorization and method for bounded non-production validation.</td></tr>
+            <tr><td><a href="references/live-verification-burp.md"><code>references/live-verification-burp.md</code></a></td><td>Reference</td><td>Conditional proxy/Burp MCP adapter.</td></tr>
+            <tr><td><a href="references/testing-guide.md"><code>references/testing-guide.md</code></a></td><td>Reference</td><td>Finding-specific reproduction plan contract.</td></tr>
+            <tr><td><a href="references/reporting-contract.md"><code>references/reporting-contract.md</code></a></td><td>Reference</td><td>Report semantics, severity guidance, and page structure.</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section id="operation">
+          <h2>How to operate it</h2>
+          <p>From a project workspace, invoke the host skill with a clear target and mode:</p>
+          <pre><code>Codex:       $secure-review Review the current repository in static mode.
+Claude Code: /secure-review Review the current repository in static mode.</code></pre>
+          <p>For existing canonical records, the local report pipeline is:</p>
+          <pre><code>python3 scripts/validate_review.py --knowledge-dir Knowledge
+python3 scripts/render_reports.py --knowledge-dir Knowledge
+python3 scripts/check_report_links.py Knowledge/site</code></pre>
+          <p>A longer session starts with <code>session_state.py init-intake</code>, records a passed scope classification, initializes one project harness, then uses <code>status</code>, <code>plan-unit</code>, <code>start-unit</code>, and <code>finish-unit</code>. Each unit persists its result in canonical JSON before the next unit begins.</p>
+          <details><summary>What the generated site contains</summary><div><ul><li><code>project-overview.html</code>: source banner, repository matrix, context and capabilities.</li><li><code>review-coverage.html</code>: surfaces, risks, obligations, gaps, and dispositions.</li><li><code>data-flow.html</code>: finding paths and trust-boundary explanation.</li><li><code>environments-and-domains.html</code>: deployment and access context.</li><li><code>secure-review-results.html</code>: findings and metadata.</li><li><code>beta-manual-testing-guide.html</code>: test design and verification status.</li></ul></div></details>
+        </section>
+
+        <section id="quality">
+          <h2>Tests and operational constraints</h2>
+          <div class="card-grid">
+            <div class="card"><h3>Regression suite</h3><p><code>python3 -m unittest discover -s scripts -p 'test_*.py' -q</code> passed all <strong>87 tests</strong> on 10 December 2026 (82 before the changes below). It covers artifact checks, source completeness, branch selection, reporting, and session state.</p></div>
+            <div class="card"><h3>Source model</h3><p>Inventory reads committed Git blobs at a pinned revision. Local edits and untracked files need separate accounting when reviewing a target repository.</p></div>
+            <div class="card"><h3>Integration model</h3><p>Ticket, wiki, Jira, GitHub, and Burp behavior depends on the host's available MCP integrations. Their capability state and provenance are recorded in the review bundle.</p></div>
+          </div>
+          <p><strong>Implementation boundary:</strong> the scripts can enforce structure, state transitions, and consistency. They cannot establish whether a source citation is truthful or whether a runtime claim occurred; the reviewer must verify those facts. The completion gate also depends on the declared project scope and available repositories.</p>
+          <div class="callout amber"><strong>Report scope.</strong> This page describes the visible project files at the stated date; it is not a versioned source audit.</div>
+        </section>
+
+        <section id="metrics">
+          <h2>Code metrics</h2>
+          <p>Line counts after the changes listed in <a href="#changes">Changes applied</a> (10 December 2026). Two modules hold 68% of production Python.</p>
+          <div class="table-wrap"><table><thead><tr><th>File</th><th class="num">Lines</th><th>Relative size</th></tr></thead><tbody>
+            <tr><td><code>scripts/session_state.py</code></td><td class="num">2,559</td><td><span class="bar" style="width:100%"></span></td></tr>
+            <tr><td><code>scripts/review_common.py</code></td><td class="num">1,725</td><td><span class="bar" style="width:67%"></span></td></tr>
+            <tr><td><code>scripts/render_reports.py</code></td><td class="num">1,007</td><td><span class="bar" style="width:40%"></span></td></tr>
+            <tr><td><code>scripts/review_inventory.py</code></td><td class="num">305</td><td><span class="bar" style="width:12%"></span></td></tr>
+            <tr><td><code>scripts/init_review.py</code></td><td class="num">212</td><td><span class="bar" style="width:8.4%"></span></td></tr>
+            <tr><td><code>scripts/merge_challenges.py</code></td><td class="num">120</td><td><span class="bar" style="width:4.7%"></span></td></tr>
+            <tr><td><code>scripts/select_revision.py</code></td><td class="num">106</td><td><span class="bar" style="width:4.1%"></span></td></tr>
+            <tr><td><code>scripts/check_report_links.py</code></td><td class="num">89</td><td><span class="bar" style="width:3.5%"></span></td></tr>
+            <tr><td><code>scripts/inventory_sources.py</code>, <code>validate_review.py</code></td><td class="num">66 each</td><td><span class="bar" style="width:2.6%"></span></td></tr>
+          </tbody></table></div>
+          <div class="metrics" style="margin-top:1rem">
+            <div class="metric"><b>6,255</b><span>production Python lines</span></div>
+            <div class="metric"><b>2,443</b><span>test lines (28 + 28 + 31 test methods)</span></div>
+            <div class="metric"><b>~16.5k</b><span>words across SKILL.md and 16 references</span></div>
+          </div>
+          <p class="small">The full suite takes about 66 seconds locally, mostly because tests create real Git repositories. SKILL.md alone is 539 lines and loads on every invocation.</p>
+        </section>
+
+        <section id="strengths">
+          <h2>Strengths</h2>
+          <div class="card-grid">
+            <div class="card good"><h3>Evidence gate</h3><p>The eight-link eligibility chain and five closed finding states keep "missing validation" from turning into a reported vulnerability. This is the main defense against false positives from LLM reviewers.</p></div>
+            <div class="card good"><h3>Separated questions</h3><p>Source acquisition, review breadth, finding validity, and live verification each have their own status. Many review tools merge these into one "done".</p></div>
+            <div class="card good"><h3>Denominator first</h3><p>The inventory is built from <code>git ls-tree</code> before review, so coverage is measured against what exists rather than against what the reviewer happened to open.</p></div>
+            <div class="card good"><h3>Safe state handling</h3><p>Checkpoints use <code>flock</code>, <code>mkstemp</code> + <code>fsync</code> + <code>os.replace</code>, artifact hashes and explicit seals. Agents cannot hand-edit lifecycle counters.</p></div>
+            <div class="card good"><h3>Escaped rendering</h3><p>Every value in <code>render_reports.py</code> passes through <code>html.escape(quote=True)</code>; Jira keys are checked before building links. Report content from reviewed applications cannot inject markup.</p></div>
+            <div class="card good"><h3>No dependencies</h3><p>Standard library plus Git CLI: nothing to install, no supply-chain surface, and portable between Claude Code and Codex.</p></div>
+          </div>
+        </section>
+
+        <section id="review">
+          <h2>Review findings: what to fix</h2>
+          <p>Verified against the source on 10 December 2026. Ordered by impact on the tool's stated goals (completeness and trustworthy evidence), not by security severity of the tool itself.</p>
+          <div class="table-wrap"><table><thead><tr><th>Priority</th><th>Issue</th><th>Evidence</th><th>Suggested fix</th><th>Status</th></tr></thead><tbody>
+            <tr><td><span class="tag red">High</span></td><td><b>Entry-point hints miss the main Java, PHP, Python, Ruby and .NET frameworks.</b> <code>.java</code>, <code>.kt</code>, <code>.php</code>, <code>.rb</code>, <code>.cs</code> are scanned, but the regex only matches Express/Flask/FastAPI/Go styles. Tested: <code>@GetMapping</code>, <code>@RequestMapping</code>, <code>Route::get</code>, Django <code>path(</code>, ASP.NET <code>[HttpGet]</code>, Rails <code>get "/x", to:</code> all return no match.</td><td><code>scripts/review_inventory.py:126-132</code></td><td>Add Spring/JAX-RS annotations (<code>@(Get|Post|Put|Delete|Patch|Request)Mapping</code>, <code>@Path</code>), Laravel <code>Route::</code>, Django <code>urls.py</code> <code>path/re_path</code>, ASP.NET <code>[Http*]</code>/<code>Map(Get|Post)</code>, Rails <code>config/routes.rb</code>, NestJS <code>@Get()</code>, plus message listeners (<code>@KafkaListener</code>, <code>@RabbitListener</code>, <code>@Scheduled</code>). Add one test per framework.</td><td><span class="tag green">Fixed</span></td></tr>
+            <tr><td><span class="tag red">High</span></td><td><b>No tests measure review quality.</b> The tests verify bookkeeping (schemas, seals, links), not whether the skill finds real vulnerabilities or avoids false positives.</td><td><code>scripts/test_*.py</code></td><td>Add an evaluation set: deliberately vulnerable apps with known issues (for example OWASP Benchmark, Juice Shop, a small in-repo fixture) and score recall/precision of <code>CONFIRMED</code> findings across skill versions.</td><td><span class="tag gold">Open</span></td></tr>
+            <tr><td><span class="tag">Low</span></td><td><b>No commits yet.</b> All files are staged on <code>main</code> with no history, so there is nothing to roll back to and no release tags.</td><td><code>git log</code> — empty</td><td>Make the first commit, then tag releases. Users run the tests locally with <code>python3 -m unittest discover -s scripts -p 'test_*.py'</code>; the skill runs inside chat sessions, so a CI pipeline is not needed.</td><td><span class="tag gold">First commit pending</span></td></tr>
+            <tr><td><span class="tag gold">Medium</span></td><td><b>Licensor is not named.</b> PolyForm Noncommercial expects <code>Required Notice:</code> lines identifying the licensor; without one, it is unclear who grants the license. The README's License section also sits between two Installation subsections.</td><td><code>LICENSE</code>; <code>README.md</code> “License”</td><td>Add <code>Required Notice: Copyright &lt;year&gt; &lt;name&gt;</code> to LICENSE and move the README section to the end.</td><td><span class="tag green">Fixed</span></td></tr>
+            <tr><td><span class="tag gold">Medium</span></td><td><b>Windows breaks.</b> <code>session_state.py</code> imports <code>fcntl</code> at module level; <code>validate_review.py --project-dir</code> imports it, so both fail with <code>ModuleNotFoundError</code> on Windows.</td><td><code>scripts/session_state.py:11, 227-236</code></td><td>Use <code>msvcrt.locking</code> on Windows behind a small lock helper, or document POSIX-only support.</td><td><span class="tag green">Fixed (not yet run on Windows)</span></td></tr>
+            <tr><td><span class="tag gold">Medium</span></td><td><b>Inventory scales poorly.</b> One <code>git show</code> process per source file; every matching line becomes a separate <code>ENTRY_POINT</code> obligation, so a controller with 40 routes adds 40 rows.</td><td><code>scripts/review_inventory.py:196-201</code></td><td>Stream blobs with one <code>git cat-file --batch</code> process; group hints per file with a list of line numbers.</td><td><span class="tag green">Fixed</span></td></tr>
+            <tr><td><span class="tag gold">Medium</span></td><td><b>Instruction weight.</b> SKILL.md is 539 lines; the Git synchronization detail in “Capability preflight” duplicates <code>git-review.md</code>. Context spent on procedure is not spent on the target code.</td><td><code>SKILL.md:175-259</code></td><td>Keep SKILL.md under ~400 lines: move sync rules to <code>git-review.md</code> and the completion checklist into <code>validate_review.py</code> output, which already enforces most of it.</td><td><span class="tag gold">Open</span></td></tr>
+            <tr><td><span class="tag gold">Medium</span></td><td><b>Large modules.</b> <code>session_state.py</code> (2,534 lines) mixes CLI, v1 migration, v2 validation, locking and harness text.</td><td><code>scripts/session_state.py</code></td><td>Split into <code>checkpoint_schema</code>, <code>checkpoint_migrate</code>, <code>lifecycle</code> and <code>cli</code> modules; drop legacy v1 paths once no users need them.</td><td><span class="tag gold">Open</span></td></tr>
+            <tr><td><span class="tag">Low</span></td><td><b>Frontend detection is layout-specific.</b> Only <code>apps/*/package.json</code> or <code>packages/*/package.json</code> become <code>FRONTEND_APP</code>; a root-level SPA or <code>frontend/</code>, <code>web/</code>, <code>client/</code> is missed.</td><td><code>scripts/review_inventory.py:192</code></td><td>Detect any <code>package.json</code> with a browser framework dependency (react, vue, angular, svelte, next).</td><td><span class="tag green">Fixed</span></td></tr>
+            <tr><td><span class="tag">Low</span></td><td><b>Git option injection.</b> A <code>--target</code> beginning with <code>-</code> is passed to <code>git rev-parse</code> as an option.</td><td><code>scripts/select_revision.py:49</code></td><td>Reject targets starting with <code>-</code> or insert <code>--end-of-options</code>.</td><td><span class="tag green">Fixed</span></td></tr>
+            <tr><td><span class="tag">Low</span></td><td><b>Unquoted paths in generated bootstrap.</b> Resume commands embed absolute paths without quoting; a workspace path with spaces gives a broken command. <code>shlex</code> is already imported.</td><td><code>scripts/session_state.py:1768-1811</code></td><td>Wrap paths with <code>shlex.quote</code>.</td><td><span class="tag green">Fixed</span></td></tr>
+            <tr><td><span class="tag">Low</span></td><td><b>Report hardening.</b> Generated pages hold sensitive findings but set no Content-Security-Policy; <code>jira-cross-reference.json.base_url</code> is only type-checked.</td><td><code>assets/report-template.html</code>; <code>scripts/review_common.py:1031</code></td><td>Add a CSP meta tag (inline styles + the one script hash) and require an <code>https://</code> base URL.</td><td><span class="tag green">Fixed</span></td></tr>
+            <tr><td><span class="tag">Low</span></td><td><b>No version marker.</b> Users who <code>git pull</code> cannot tell whether a skill update changes the artifact or checkpoint contract.</td><td><code>README.md</code>, <code>SKILL.md</code></td><td>Tag releases, add a <code>CHANGELOG.md</code>, and print the skill version into <code>review-manifest.json</code>.</td><td><span class="tag gold">Partly: CHANGELOG added</span></td></tr>
+          </tbody></table></div>
+          <div class="callout amber"><strong>Biggest gap:</strong> the project proves its records are consistent, but not that its reviews are good. A small benchmark with known answers would show whether rule changes improve findings or only add process.</div>
+        </section>
+
+        <section id="changes">
+          <h2>Changes applied</h2>
+          <p>Made on 10 December 2026 after this review. All 87 tests pass, including 5 new regression tests. Nothing has been committed.</p>
+          <div class="table-wrap"><table><thead><tr><th>Area</th><th>Change</th><th>Files</th></tr></thead><tbody>
+            <tr><td>Entry-point hints</td><td>Patterns for Spring MVC/WebFlux, JAX-RS, servlets, NestJS, Laravel, Django, ASP.NET attributes and minimal APIs, Rails/Sinatra, and Kafka/Rabbit/JMS/SQS/scheduler listeners. <code>.mjs</code>, <code>.cjs</code> and <code>.scala</code> are scanned. A test covers nine frameworks; spot checks confirm no match on <code>os.path.join</code> or <code>require("path")</code>.</td><td><code>scripts/review_inventory.py</code>, <code>scripts/test_completeness.py</code></td></tr>
+            <tr><td>Inventory speed</td><td>Blobs are read through one <code>git cat-file --batch</code> process. On a synthetic 3,000-file repository, the whole inventory took 1.7 s; the old per-file <code>git show</code> reads alone took 97 s.</td><td><code>scripts/review_inventory.py</code></td></tr>
+            <tr><td>Obligation volume</td><td>One <code>ENTRY_POINT</code> per file, listing every matching line as evidence. A 40-route controller now yields 1 obligation instead of 40.</td><td><code>scripts/review_inventory.py</code>, <code>references/coverage-completeness.md</code></td></tr>
+            <tr><td>Frontend detection</td><td>Any <code>package.json</code> outside <code>node_modules</code> that depends on React, Vue, Angular, Svelte, Next, Nuxt, Preact, Solid or Remix is a <code>FRONTEND_APP</code> hint, including a root-level SPA.</td><td><code>scripts/review_inventory.py</code></td></tr>
+            <tr><td>Windows</td><td>The <code>fcntl</code> import is conditional; Windows uses <code>msvcrt.locking</code>. Not yet run on Windows.</td><td><code>scripts/session_state.py</code></td></tr>
+            <tr><td>Generated commands</td><td>Script and project paths in resume prompts and session bootstraps pass through <code>shlex.quote</code>.</td><td><code>scripts/session_state.py</code></td></tr>
+            <tr><td>Git arguments</td><td>An explicit <code>--target</code> beginning with <code>-</code> is rejected.</td><td><code>scripts/select_revision.py</code></td></tr>
+            <tr><td>Report hardening</td><td>Generated pages carry a Content-Security-Policy (no network loads, forms or base override) and <code>no-referrer</code>. Jira <code>base_url</code> must be empty or <code>https://</code>.</td><td><code>assets/report-template.html</code>, <code>scripts/review_common.py</code></td></tr>
+            <tr><td>Project hygiene</td><td><code>CHANGELOG.md</code>; README License section moved to the end.</td><td><code>CHANGELOG.md</code>, <code>README.md</code></td></tr>
+          </tbody></table></div>
+          <div class="callout amber"><strong>Contract change:</strong> re-running the inventory on an existing bundle gives new IDs to entry-point hints, because they are now grouped per file. In-progress reviews should finish on the old inventory or re-disposition those entries.</div>
+        </section>
+
+        <section id="roadmap">
+          <h2>Contribution roadmap</h2>
+          <p>Concrete work Claude can do in this repository, in suggested order.</p>
+          <ol>
+            <li><b>Framework route hints + tests</b> <span class="tag green">Done</span> — extend <code>REGISTRATION</code> for Spring, JAX-RS, NestJS, Laravel, Django, Rails, ASP.NET and message/scheduler listeners; one fixture test each in <code>test_completeness.py</code>.</li>
+            
+            <li><b>Cross-platform lock</b> <span class="tag green">Done</span> — a <code>file_lock()</code> helper using <code>fcntl</code> or <code>msvcrt</code>.</li>
+            <li><b>Faster inventory</b> <span class="tag green">Done</span> — <code>git cat-file --batch</code> streaming and per-file hint grouping, with a timing test on a synthetic 5,000-file repo.</li>
+            <li><b>Example bundle</b> — a small sanitized <code>examples/Knowledge/</code> with its rendered <code>site/</code>, so new users see the output before running a review; it also serves as a render regression fixture.</li>
+            <li><b>Quality evaluation</b> — a fixture app with seeded vulnerabilities plus decoys (safe code that looks dangerous) and a script that scores a finished bundle against the answer key.</li>
+            <li><b>Housekeeping</b> <span class="tag green">Done</span> — LICENSE notice, README ordering, <code>shlex.quote</code>, <code>--end-of-options</code>, CSP meta, CHANGELOG and version field.</li>
+          </ol>
+        </section>
+
+        <section id="sources">
+          <h2>Source basis and report scope</h2>
+          <p>This is a <strong>project and architecture analysis</strong> of the folder. It describes the shipped workflow, code organization, data contracts, operation, and tests. It is not a security assessment of an application reviewed by this skill.</p>
+          <p>Primary sources: <a href="README.md">README.md</a>, <a href="SKILL.md">SKILL.md</a>, the 16 retained <code>references/</code> guides, all 10 production Python files in <code>scripts/</code>, the three test modules, <a href="assets/report-template.html">report-template.html</a>, and <a href="agents/openai.yaml">openai.yaml</a>.</p>
+          <p class="small">Generated 10 December 2026 from the current local working tree. The HTML is standalone: styles and its small table-filter script are embedded, and no network resource is required to read it.</p>
+        </section>
+        <p class="footer">Secure Review project analysis · Local file: <code>project-analysis.html</code></p>
+      </main>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const input = document.getElementById('file-filter');
+      const rows = [...document.querySelectorAll('#file-table tbody tr')];
+      input.addEventListener('input', () => {
+        const query = input.value.trim().toLocaleLowerCase();
+        for (const row of rows) row.hidden = !row.textContent.toLocaleLowerCase().includes(query);
+      });
+    })();
+  </script>
+</body>
+</html>
