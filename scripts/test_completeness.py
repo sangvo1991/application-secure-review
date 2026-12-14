@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -38,6 +39,13 @@ class CompletenessTest(unittest.TestCase):
 
     def errors(self):
         return validate_bundle(self.knowledge).errors
+
+    def render_findings_page(self):
+        subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("render_reports.py")), "--knowledge-dir", str(self.knowledge)],
+            check=True, capture_output=True, text=True,
+        )
+        return (self.knowledge / "site" / "secure-review-results.html").read_text(encoding="utf-8")
 
     def test_available_repository_cannot_disappear_from_coverage(self):
         manifest = load_json(self.knowledge / "review-manifest.json")
@@ -220,6 +228,47 @@ class CompletenessTest(unittest.TestCase):
                 seal_checkpoint(project, complete=True)
             self.assertEqual("ACTIVE", load_json(project / "checkpoint.json")["session"]["state"])
 
+    def test_interim_findings_show_pending_inventory_and_next_unit(self):
+        with patch.dict(os.environ, {"SECURE_REVIEW_HOST": "codex", "CODEX_THREAD_ID": "test-completeness"}):
+            project = self.session()
+            self.edit("surface-inventory.json", lambda d: d["entries"][0].update(status="PENDING"))
+            advance_phase(project, "DISCOVERY", reason="Review the recorded surfaces.")
+            unit = plan_unit(
+                project, phase="DISCOVERY", focus_kind="SURFACE", focus_id="S-001", risk_family="IDOR",
+                repository_roots=[str(self.root / "source")], paths=["app/routes.py"],
+                acceptance="Check the access decision", evidence_refs=[str(self.knowledge / "coverage.json")],
+                summary="Review export access",
+            )
+            seal_checkpoint(project)
+            page = self.render_findings_page()
+            self.assertLess(page.index("Interim review"), page.index("Finding states:"))
+            self.assertIn(f"1 inventory entry pending · next unit {unit}", page)
+            self.assertNotIn("Final report", page)
+
+    def test_zero_pending_entries_does_not_imply_final(self):
+        self.assertIn("Final report", self.render_findings_page())
+        self.edit("review-manifest.json", lambda d: d["capabilities"]["jira"].update(status="PENDING"))
+        page = self.render_findings_page()
+        self.assertIn("Interim review", page)
+        self.assertNotIn("Final report", page)
+
+    def test_report_only_manifest_cannot_attest_to_review_completion(self):
+        self.edit("review-manifest.json", lambda d: d.update(mode="report"))
+        self.assertEqual([], self.errors())
+        self.assertIn("Interim review", self.render_findings_page())
+
+    def test_unbound_or_malformed_checkpoint_leaves_report_interim(self):
+        with patch.dict(os.environ, {"SECURE_REVIEW_HOST": "codex", "CODEX_THREAD_ID": "test-completeness"}):
+            project = self.session()
+            path = project / "checkpoint.json"
+            checkpoint = load_json(path)
+            for change in ({"project_id": "srp-other-project"}, {"units": None}):
+                with self.subTest(change=change):
+                    dump_json(path, {**checkpoint, **change, "next_action": {"unit_id": "U-999"}})
+                    page = self.render_findings_page()
+                    self.assertIn("Interim review", page)
+                    self.assertNotIn("next unit U-999", page)
+
     def test_evidenced_source_review_can_be_sealed_complete(self):
         with patch.dict(os.environ, {"SECURE_REVIEW_HOST": "codex", "CODEX_THREAD_ID": "test-completeness"}):
             project = self.session()
@@ -228,9 +277,12 @@ class CompletenessTest(unittest.TestCase):
             start_unit(project, unit)
             self.edit("coverage.json", lambda d: d["surfaces"][0]["risk_assessments"][0].update(unit_ids=[unit]))
             finish_unit(project, unit, status="DONE", result_refs=[str(self.knowledge / "coverage.json")])
+            self.assertEqual([], self.errors())
+            self.assertIn("Interim review", self.render_findings_page())
             seal_checkpoint(project, complete=True)
             self.assertEqual([], validate_checkpoint_file(project, require_compact=True, verify_revisions=True))
             self.assertEqual([], self.errors())
+            self.assertIn("Final report", self.render_findings_page())
 
     def test_independent_claims_need_matching_completed_dispatch_evidence(self):
         with patch.dict(os.environ, {"SECURE_REVIEW_HOST": "codex", "CODEX_THREAD_ID": "test-completeness"}):

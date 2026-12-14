@@ -252,6 +252,9 @@ Lifecycle locking uses `fcntl` on POSIX and `msvcrt` on Windows. Notable changes
 
 The suite covers artifact validation, source-completeness rules, report links, scope challenge gates, repository normalization, project/session isolation, checkpoint seals, dispatch records, handoff commands, and candidate deduplication.
 
+For a blind evaluation of the skill's authorization conclusions, use the
+[account-state review fixture](evals/account-state/README.md).
+
 ## Repository structure
 
 ```text

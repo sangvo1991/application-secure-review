@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
 
-from review_common import EVIDENCE_LINKS, load_bundle, validate_bundle
+from review_common import EVIDENCE_LINKS, ValidationResult, load_bundle, validate_loaded_bundle
 
 
 PAGES = (
@@ -769,7 +769,45 @@ def finding_navigator(
     return aside + script
 
 
-def render_findings(bundle: dict[str, Any], project: str) -> str:
+def findings_review_status(bundle: dict[str, Any], completion: ValidationResult | None) -> str:
+    manifest = bundle["review-manifest.json"]
+    entries = bundle.get("surface-inventory.json", {}).get("entries", [])
+    pending = sum(entry.get("status") == "PENDING" for entry in entries)
+    checkpoint = completion.checkpoint if completion and completion.checkpoint else {}
+    session_state = checkpoint.get("session", {}).get("state")
+    session_finished = not manifest.get("orchestration_profile") or (
+        session_state == "COMPLETE" and (checkpoint.get("checkpoint_seal") or {}).get("budget_action") == "COMPLETE"
+    )
+    report_only = manifest.get("mode") == "report"
+    if completion and completion.ok and session_finished and not pending and not report_only:
+        return (
+            '<p class="review-status final"><strong>Final report</strong> · '
+            'Strict validation passed for the declared scope.</p>'
+        )
+
+    details = []
+    if pending:
+        noun = "entry" if pending == 1 else "entries"
+        details.append(f"{pending:,} inventory {noun} pending")
+    next_action = checkpoint.get("next_action") or {}
+    unit_id = next_action.get("unit_id")
+    if unit_id and any(
+        unit.get("id") == unit_id and unit.get("status") == "PENDING" for unit in checkpoint.get("units", [])
+    ):
+        details.append(f"next unit {h(unit_id)}")
+    if not details:
+        if report_only:
+            details.append("the original review mode is unavailable")
+        elif session_state in {"ACTIVE", "SEALED"}:
+            details.append("session in progress")
+        else:
+            details.append("completion has not been validated")
+    return '<p class="review-status interim"><strong>Interim review</strong> · ' + " · ".join(details) + "</p>"
+
+
+def render_findings(
+    bundle: dict[str, Any], project: str, *, completion: ValidationResult | None = None
+) -> str:
     findings = bundle["findings.json"].get("findings", [])
     coverage = bundle["coverage.json"].get("surfaces", [])
     status_counts = Counter(str(item.get("status")) for item in findings)
@@ -831,6 +869,7 @@ def render_findings(bundle: dict[str, Any], project: str) -> str:
     return (
         finding_navigator(ordered_findings)
         + f"<h1>Security Findings — {h(project)} {h(source_review_qualifier(bundle))}</h1>"
+        + findings_review_status(bundle, completion)
         + summary
         + "<h2>Security Finding Impact Matrix</h2><table><thead><tr>"
         "<th>Finding</th><th>Status</th><th>Severity</th><th>Confidence</th>"
@@ -971,7 +1010,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    result = validate_bundle(args.knowledge_dir, require_complete=False)
+    result = ValidationResult()
+    bundle = load_bundle(args.knowledge_dir, result)
+    validate_loaded_bundle(args.knowledge_dir, bundle, result, require_complete=False)
     for warning in result.warnings:
         print(f"WARNING: {warning}")
     if not result.ok:
@@ -979,7 +1020,8 @@ def main() -> int:
             print(f"ERROR: {error}")
         print("Refusing to render invalid canonical artifacts.")
         return 1
-    bundle = load_bundle(args.knowledge_dir)
+    completion = ValidationResult()
+    validate_loaded_bundle(args.knowledge_dir, bundle, completion, require_complete=True)
     manifest = bundle["review-manifest.json"]
     project = str(manifest.get("project", "Secure Review"))
     output_dir = args.output_dir or args.knowledge_dir / "site"
@@ -990,7 +1032,7 @@ def main() -> int:
         "review-coverage.html": render_coverage(bundle, project),
         "data-flow.html": render_data_flow(bundle, project),
         "environments-and-domains.html": render_environments(bundle, project),
-        "secure-review-results.html": render_findings(bundle, project),
+        "secure-review-results.html": render_findings(bundle, project, completion=completion),
         "beta-manual-testing-guide.html": render_testing(bundle, project),
     }
     for filename, label in PAGES:

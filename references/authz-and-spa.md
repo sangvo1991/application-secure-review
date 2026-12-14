@@ -10,6 +10,21 @@ audience, signature, cookie attributes, CSRF behavior, and principal binding.
 Check bypass routes, filter ordering, alternate protocols, fallback credentials,
 and error paths.
 
+When closing an access-control assessment, state which actor may perform which
+operation under which conditions. Trace the caller into the function that decides
+the outcome. Inspect relevant allow and deny tests, including any role or
+account-state exception in that decision. Tests elsewhere in the tree can supply
+evidence even when their files are excluded from the deployed surface.
+
+Record the decision and exceptions in the assessment's `reason`, the enforcing
+control in `controls_reviewed`, and its source and test locations in `evidence`.
+A test can establish the expected implementation behavior. If the behavior
+conflicts with a documented policy, assess the discrepancy under the finding
+eligibility rules. If policy intent is unknown, record the observed behavior
+and the specific policy question in `unknowns`.
+Give a separate unresolved decision its own assessment or surface so it stays
+visible when the evidenced decision is marked `REVIEWED`.
+
 ## Authorization
 
 Build a matrix of actor, operation, object, tenant, required permission, and the

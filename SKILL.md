@@ -336,6 +336,11 @@ source inventory component. If source is unavailable, add component-level
 `REJECTED`, or `NOT_APPLICABLE` to hide missing code. Negative coverage is valid
 only for source/configuration actually reviewed at its recorded immutable revision.
 
+For an access-control conclusion, name the decision the server made and cite the
+implementation that allowed or denied it. Role assignment, account revocation and
+object access are distinct decisions. Apply the guidance in
+`references/authz-and-spa.md` before marking one of them `REVIEWED`.
+
 ### 3. Discover and trace candidates
 
 Read `references/security-review-checklist.md`. Follow inputs through all
@@ -444,6 +449,8 @@ python3 <skill-dir>/scripts/check_report_links.py Knowledge/site
 
 Fix validation and link errors before declaring completion. Read
 `references/reporting-contract.md` for report semantics and severity guidance.
+For sessioned reviews, render the site again after the completion seal so the
+findings page shows the final status.
 Both finding-oriented reports must start each finding detail with the shared
 metadata table, including canonical Testing and Verification states; do not leave
 those states only in a trailing link or prose block. Keep the reports reciprocal:

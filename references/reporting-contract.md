@@ -32,6 +32,15 @@ Other pages do not repeat the source-coverage banner or repository matrix. Prese
 source-state qualifications wherever they affect findings, coverage, deferred work,
 or source-backed conclusions.
 
+On `secure-review-results.html`, put the review status above the finding totals.
+Show **Interim review** while completion is outstanding. Include the pending
+inventory count and next pending unit when available from the bound checkpoint.
+Use **Final report** only after strict validation of the rendered artifacts for
+the declared scope and, for a sessioned review, a validated completion seal.
+Render again after the completion seal to publish the final session report.
+Keep the original review mode in the manifest when regenerating reports. A
+`report`-only manifest cannot establish completion of the underlying review.
+
 `COMPLETE_SOURCE` means all inventoried source is available; label it “All
 Inventoried Source Available”, never “Complete Source Review”. Show review breadth
 independently and retain unknown breadth for legacy bundles without source-derived

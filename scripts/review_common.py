@@ -134,6 +134,7 @@ SENSITIVE_PATTERNS = (
 class ValidationResult:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    checkpoint: dict[str, Any] | None = field(default=None, repr=False)
 
     @property
     def ok(self) -> bool:
@@ -1460,6 +1461,50 @@ def _scan_sensitive_material(payload: Any, label: str, result: ValidationResult)
                 break
 
 
+def _validated_session_checkpoint(
+    knowledge_dir: Path, manifest: dict, result: ValidationResult
+) -> dict[str, Any] | None:
+    from session_state import validate_checkpoint_file
+
+    path = Path(str(manifest.get("checkpoint", "")))
+    try:
+        checkpoint = load_json(path, result) if path.is_file() else None
+    except (OSError, UnicodeError) as exc:
+        result.error(f"cannot read session checkpoint: {type(exc).__name__}")
+        return None
+    if not isinstance(checkpoint, dict):
+        result.error("session-profile manifest requires an existing valid checkpoint")
+        return None
+
+    prior_errors = len(result.errors)
+    for key in ("project_id", "intake_id"):
+        if checkpoint.get(key) != manifest.get(key):
+            result.error(f"session checkpoint {key} differs from manifest")
+    if not _same_existing_path(str(checkpoint.get("knowledge_dir", "")), knowledge_dir):
+        result.error("session checkpoint Knowledge path differs from manifest bundle")
+    if len(result.errors) != prior_errors:
+        return None
+    try:
+        errors = validate_checkpoint_file(path.parent, verify_revisions=True)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        result.error(f"invalid session checkpoint: {type(exc).__name__}")
+        return None
+    if errors:
+        for error in errors:
+            result.error(f"session checkpoint: {error}")
+        return None
+
+    expected = {repository_key(r) for r in checkpoint["revision_snapshot"]}
+    records = [r for r in manifest.get("source_coverage", {}).get("repositories", []) if isinstance(r, dict)]
+    actual = {repository_key(r) for r in records}
+    # Unavailable components can enter the manifest before they have a checkpoint revision.
+    if not {key[:2] for key in expected}.issubset({key[:2] for key in actual}):
+        result.error("manifest source inventory must include every classified checkpoint repository")
+    if any(repository_key(r) not in expected for r in records if r.get("status") in {"COMPLETE_SOURCE", "PARTIAL_SOURCE"}):
+        result.error("manifest source revisions differ from checkpoint revision snapshot")
+    return checkpoint if len(result.errors) == prior_errors else None
+
+
 def _validate_completion_evidence(knowledge_dir: Path, payloads: dict, result: ValidationResult) -> None:
     manifest = payloads.get("review-manifest.json", {})
     mode = manifest.get("mode")
@@ -1467,40 +1512,8 @@ def _validate_completion_evidence(knowledge_dir: Path, payloads: dict, result: V
     coverage = payloads.get("coverage.json", {})
     checkpoint = None
     if manifest.get("orchestration_profile"):
-        path = Path(str(manifest.get("checkpoint", "")))
-        checkpoint = load_json(path, result) if path.is_file() else None
-        if not isinstance(checkpoint, dict):
-            result.error("session-profile manifest requires an existing valid checkpoint")
-        else:
-            for key in ("project_id", "intake_id"):
-                if checkpoint.get(key) != manifest.get(key):
-                    result.error(f"session checkpoint {key} differs from manifest")
-            if not _same_existing_path(str(checkpoint.get("knowledge_dir", "")), knowledge_dir):
-                result.error("session checkpoint Knowledge path differs from manifest bundle")
-            from session_state import validate_checkpoint_file
-
-            try:
-                errors = validate_checkpoint_file(path.parent, verify_revisions=True)
-            except (OSError, ValueError, KeyError, TypeError) as exc:
-                result.error(f"invalid session checkpoint: {type(exc).__name__}")
-            else:
-                for error in errors:
-                    result.error(f"session checkpoint: {error}")
-            expected = {repository_key(r) for r in checkpoint.get("revision_snapshot", []) if isinstance(r, dict)}
-            records = [r for r in manifest.get("source_coverage", {}).get("repositories", []) if isinstance(r, dict)]
-            actual = {repository_key(r) for r in records}
-            # Missing source can have no revision, but must retain its identity.
-            expected_ids = {key[:2] for key in expected}
-            actual_ids = {key[:2] for key in actual}
-            # Source discovery can identify an additional component whose source
-            # cannot be acquired.  It still belongs in source_coverage (and must
-            # carry a named deferred gap), but it cannot have a checkpoint
-            # revision until it is acquired and scope-amended.  Conversely, every
-            # classified checkout must be represented in the manifest.
-            if not expected_ids.issubset(actual_ids):
-                result.error("manifest source inventory must include every classified checkpoint repository")
-            if any(repository_key(r) not in expected for r in records if r.get("status") in {"COMPLETE_SOURCE", "PARTIAL_SOURCE"}):
-                result.error("manifest source revisions differ from checkpoint revision snapshot")
+        checkpoint = _validated_session_checkpoint(knowledge_dir, manifest, result)
+        result.checkpoint = checkpoint
     if mode not in SOURCE_REVIEW_MODES:
         return
     for field in ("tech_stack", "actors", "sensitive_data", "environments", "authentication", "authorization", "trust_boundaries"):
@@ -1638,14 +1651,16 @@ def _validate_completion_evidence(knowledge_dir: Path, payloads: dict, result: V
 
 def validate_bundle(knowledge_dir: Path, *, require_complete: bool = True) -> ValidationResult:
     result = ValidationResult()
+    payloads = load_bundle(knowledge_dir, result)
+    validate_loaded_bundle(knowledge_dir, payloads, result, require_complete=require_complete)
+    return result
+
+
+def validate_loaded_bundle(
+    knowledge_dir: Path, payloads: dict[str, Any], result: ValidationResult, *, require_complete: bool
+) -> None:
+    """Validate the same artifact snapshot that the report will present."""
     knowledge_dir = knowledge_dir.resolve()
-    payloads: dict[str, Any] = {}
-    for filename in REQUIRED_FILES:
-        payloads[filename] = load_json(knowledge_dir / filename, result)
-    for filename in OPTIONAL_FILES:
-        path = knowledge_dir / filename
-        if path.exists():
-            payloads[filename] = load_json(path, result)
 
     _validate_manifest(payloads.get("review-manifest.json", {}), result)
     _validate_context(payloads.get("context.json", {}), result)
@@ -1713,13 +1728,12 @@ def validate_bundle(knowledge_dir: Path, *, require_complete: bool = True) -> Va
             payloads.get("jira-cross-reference.json", {}),
             result,
         )
-    return result
 
 
-def load_bundle(knowledge_dir: Path) -> dict[str, Any]:
+def load_bundle(knowledge_dir: Path, result: ValidationResult | None = None) -> dict[str, Any]:
     bundle: dict[str, Any] = {}
     for filename in (*REQUIRED_FILES, *OPTIONAL_FILES):
         path = knowledge_dir / filename
-        if path.exists():
-            bundle[filename] = load_json(path)
+        if path.exists() or (result is not None and filename in REQUIRED_FILES):
+            bundle[filename] = load_json(path, result)
     return bundle
