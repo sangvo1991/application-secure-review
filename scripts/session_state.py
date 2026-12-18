@@ -1800,7 +1800,7 @@ def _harness_text(
     roots: list[str],
 ) -> str:
     roots_block = "\n".join(f"- `{root}`" for root in roots)
-    return f"""# Secure Review Session Harness
+    return f"""# Application Secure Review Session Harness
 
 project_id: {project_id}
 intake_id: {intake_id}

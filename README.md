@@ -1,8 +1,10 @@
-# Secure Review for Claude Code and Codex
+# Application Secure Review
 
-`secure-review` is a skill for context-first, evidence-gated white-box security reviews in Claude Code and Codex. It reviews current source at immutable revisions, tracks source availability and review breadth in canonical JSON, independently challenges eligible findings when authorized, and generates a self-contained HTML report site.
+Application Secure Review provides the `secure-review` skill for context-first, evidence-gated white-box security reviews in Claude Code and Codex. It reviews source at immutable Git revisions, tracks source availability and review breadth in canonical JSON, independently challenges eligible findings when authorized, and generates a self-contained HTML report site.
 
 It is designed to avoid a common review failure: treating missing validation, a dangerous function name, or inaccessible source as proof of a vulnerability.
+
+For the architecture, file map, and development history, see the [project analysis](project-analysis.html).
 
 ## Key properties
 
@@ -35,7 +37,7 @@ to the project being reviewed.
 ### New installation
 
 ```bash
-git clone https://github.com/sangvo1991/secure-review-skill.git \
+git clone https://github.com/sangvo1991/application-secure-review.git \
   ~/.claude/skills/secure-review
 ```
 
@@ -52,8 +54,16 @@ publication procedure and [SECURITY.md](SECURITY.md) for private reporting guida
 
 ### Update an existing installation
 
+From your installed `secure-review` directory, update `origin` if it still points to the old GitHub URL.
+
 ```bash
-git -C <installed-skill-directory> pull --ff-only
+git remote set-url origin https://github.com/sangvo1991/application-secure-review.git
+```
+
+For SSH checkouts, use `git@github.com:sangvo1991/application-secure-review.git` as the remote URL. Pull updates from the same directory.
+
+```bash
+git pull --ff-only
 ```
 
 If `~/.claude/skills/secure-review` already contains an unversioned local copy, preserve it first and compare before replacing it.
@@ -183,6 +193,8 @@ Canonical facts live in JSON. Files under `site/` are generated artifacts.
 
 The overview begins with source availability and repository provenance. The coverage page shows source-derived obligations, exclusions, and per-risk evidence. Source availability, review breadth, and live verification are reported separately.
 
+The findings page shows **Interim review** while completion is pending. It shows **Final report** after strict validation and, for a resumable review, a validated completion seal. Render again after sealing to publish the final status.
+
 ## Finding states
 
 | State | Meaning |
@@ -266,6 +278,7 @@ For a blind evaluation of the skill's authorization conclusions, use the
 ├── SKILL.md                    # Claude Code and Codex workflow
 ├── agents/                     # Skill metadata
 ├── assets/                     # Self-contained HTML template
+├── evals/                      # Blind review evaluation fixtures
 ├── project-analysis.html       # Project overview
 ├── references/                 # Contracts and conditional review guidance
 └── scripts/                    # Initialization, validation, rendering, and tests

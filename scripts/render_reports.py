@@ -1023,7 +1023,7 @@ def main() -> int:
     completion = ValidationResult()
     validate_loaded_bundle(args.knowledge_dir, bundle, completion, require_complete=True)
     manifest = bundle["review-manifest.json"]
-    project = str(manifest.get("project", "Secure Review"))
+    project = str(manifest.get("project", "Application Secure Review"))
     output_dir = args.output_dir or args.knowledge_dir / "site"
     output_dir.mkdir(parents=True, exist_ok=True)
     template = TEMPLATE_PATH.read_text(encoding="utf-8")

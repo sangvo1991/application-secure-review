@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Secure Review — Project Analysis</title>
+  <title>Application Secure Review — Project Analysis</title>
   <style>
     :root { --ink:#172235; --muted:#526176; --line:#d9e2ed; --paper:#fff; --wash:#f4f7fb; --blue:#1d4ed8; --blue-soft:#eaf0ff; --teal:#087f72; --amber:#9a5b00; --amber-soft:#fff5df; }
     * { box-sizing:border-box; }
@@ -92,9 +92,9 @@
 </head>
 <body>
   <div class="page">
-    <div class="topbar"><strong>Project analysis</strong><span>Local repository review · 10 December 2026 · working tree snapshot</span></div>
+    <div class="topbar"><strong>Project analysis</strong><span>Updated 18 December 2026 · main at <code>ee160f7</code></span></div>
     <header class="hero">
-      <p class="eyebrow">Secure Review / Codex + Claude Code</p>
+      <p class="eyebrow">Application Secure Review / Codex + Claude Code</p>
       <h1>A review workflow as code</h1>
       <p>This repository packages a repeatable method for white-box application security reviews. The agent performs investigative reasoning; local Python tools track source scope, evidence, lifecycle state, validation, and report generation.</p>
       <div class="meta"><span>Python standard library</span><span>Git-backed source inventory</span><span>JSON canonical records</span><span>Static HTML output</span></div>
@@ -111,9 +111,9 @@
           <div class="metrics">
             <div class="metric"><b>6</b><span>workflow modes</span></div>
             <div class="metric"><b>10</b><span>production Python CLI/helper files</span></div>
-            <div class="metric"><b>87</b><span>repository tests passed on 10 December 2026</span></div>
+            <div class="metric"><b>91</b><span>repository regression tests</span></div>
           </div>
-          <p class="small">The source set contains the core skill instructions, 16 reference guides, 13 Python files, a template, and skill metadata.</p>
+          <p class="small">The source set includes the skill instructions, 16 reference guides, 10 Python tools and helpers, three regression test modules, and an account-state review evaluation.</p>
           <div class="callout"><strong>Operating model.</strong> <a href="SKILL.md">SKILL.md</a> defines the procedure. <a href="references/artifact-contract.md">The artifact contract</a> defines the records. The scripts create, check, and render those records. The reviewer still decides how the target application works and what the evidence proves.</div>
         </section>
 
@@ -134,7 +134,7 @@
           <figure class="workflow-figure">
             <div class="workflow-scroll" tabindex="0" aria-label="Scrollable workflow diagram">
               <svg class="workflow-map" viewBox="0 0 1020 395" role="img" aria-labelledby="workflow-title workflow-description" xmlns="http://www.w3.org/2000/svg">
-                <title id="workflow-title">Secure Review workflow</title>
+                <title id="workflow-title">Application Secure Review workflow</title>
                 <desc id="workflow-description">Nine steps follow the arrows: intake, source, context, coverage, investigation, eligibility, corroboration, verification, and delivery. Select a step for its explanation below.</desc>
                 <defs><marker id="workflow-arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#5b7da9"/></marker></defs>
                 <path class="workflow-arrow" marker-end="url(#workflow-arrowhead)" d="M303 73 H360"/>
@@ -212,7 +212,7 @@
             <div class="card"><h3>Revision selection</h3><p><a href="scripts/select_revision.py">select_revision.py</a> fetches the remote, resolves its default branch, honors explicit user or deployment targets, and records why a <code>main</code>/<code>master</code> fallback was selected. It reports a commit without switching the worktree.</p></div>
             <div class="card"><h3>Source inventory</h3><p><a href="scripts/review_inventory.py">review_inventory.py</a> uses <code>git ls-tree</code> and pinned blobs. It groups tracked paths in sets of up to 20 and emits regex-based registration hints. The agent completes framework-aware discovery and dispositions.</p></div>
             <div class="card"><h3>Validation</h3><p><a href="scripts/review_common.py">review_common.py</a> checks schema, finding proof, source provenance, coverage links, context, test plans, reference dispositions, and completion gates. <a href="scripts/validate_review.py">validate_review.py</a> exposes the check as a CLI.</p></div>
-            <div class="card"><h3>Report generation</h3><p><a href="scripts/render_reports.py">render_reports.py</a> reads validated JSON and fills <a href="assets/report-template.html">report-template.html</a>. It generates overview, coverage, data flow, environments, findings, and testing pages.</p></div>
+            <div class="card"><h3>Report generation</h3><p><a href="scripts/render_reports.py">render_reports.py</a> generates six HTML pages from validated JSON. The findings page shows <strong>Interim review</strong> while completion is pending and <strong>Final report</strong> after strict validation and any required completion seal.</p></div>
             <div class="card"><h3>Challenge merge</h3><p><a href="scripts/merge_challenges.py">merge_challenges.py</a> validates isolated reviewer outputs, rejects duplicate finding IDs, sorts results deterministically, and writes the canonical challenge record.</p></div>
             <div class="card"><h3>Link check</h3><p><a href="scripts/check_report_links.py">check_report_links.py</a> parses generated pages and checks local targets, anchors, and duplicate HTML IDs after rendering.</p></div>
           </div>
@@ -245,6 +245,7 @@
             <tr><td><a href="scripts/test_review_tools.py"><code>scripts/test_review_tools.py</code></a></td><td>Test</td><td>Artifact schema, source records, evidence gates, test plan, challenge merge, and report links.</td></tr>
             <tr><td><a href="scripts/test_session_state.py"><code>scripts/test_session_state.py</code></a></td><td>Test</td><td>Classification, project binding, lifecycle, checkpoint, migration, and resume behavior.</td></tr>
             <tr><td><a href="scripts/test_completeness.py"><code>scripts/test_completeness.py</code></a></td><td>Test</td><td>Source inventory completeness, coverage, and branch-selection cases.</td></tr>
+            <tr><td><a href="evals/account-state/README.md"><code>evals/account-state/</code></a></td><td>Evaluation</td><td>Sample application and scoring guide for a blind review of account-state authorization.</td></tr>
             <tr><td><a href="references/project-intake.md"><code>references/project-intake.md</code></a></td><td>Reference</td><td>Input normalization and project grouping decisions.</td></tr>
             <tr><td><a href="references/context-gathering.md"><code>references/context-gathering.md</code></a></td><td>Reference</td><td>System context, source acquisition, evidence precedence, and trust boundaries.</td></tr>
             <tr><td><a href="references/git-review.md"><code>references/git-review.md</code></a></td><td>Reference</td><td>Revision selection, synchronization, and diff review.</td></tr>
@@ -266,6 +267,7 @@
 
         <section id="operation">
           <h2>How to operate it</h2>
+          <p>Installation and update instructions are in the <a href="README.md">README</a>. The source is hosted at <a href="https://github.com/sangvo1991/application-secure-review">sangvo1991/application-secure-review</a>.</p>
           <p>From a project workspace, invoke the host skill with a clear target and mode:</p>
           <pre><code>Codex:       $secure-review Review the current repository in static mode.
 Claude Code: /secure-review Review the current repository in static mode.</code></pre>
@@ -280,21 +282,21 @@ python3 scripts/check_report_links.py Knowledge/site</code></pre>
         <section id="quality">
           <h2>Tests and operational constraints</h2>
           <div class="card-grid">
-            <div class="card"><h3>Regression suite</h3><p><code>python3 -m unittest discover -s scripts -p 'test_*.py' -q</code> passed all <strong>87 tests</strong> on 10 December 2026 (82 before the changes below). It covers artifact checks, source completeness, branch selection, reporting, and session state.</p></div>
+            <div class="card"><h3>Regression suite</h3><p><code>python3 -m unittest discover -s scripts -p 'test_*.py' -q</code> runs <strong>91 tests</strong> covering artifact checks, source completeness, branch selection, reporting, and session state.</p></div>
             <div class="card"><h3>Source model</h3><p>Inventory reads committed Git blobs at a pinned revision. Local edits and untracked files need separate accounting when reviewing a target repository.</p></div>
             <div class="card"><h3>Integration model</h3><p>Ticket, wiki, Jira, GitHub, and Burp behavior depends on the host's available MCP integrations. Their capability state and provenance are recorded in the review bundle.</p></div>
           </div>
           <p><strong>Implementation boundary:</strong> the scripts can enforce structure, state transitions, and consistency. They cannot establish whether a source citation is truthful or whether a runtime claim occurred; the reviewer must verify those facts. The completion gate also depends on the declared project scope and available repositories.</p>
-          <div class="callout amber"><strong>Report scope.</strong> This page describes the visible project files at the stated date; it is not a versioned source audit.</div>
+          <p>The <a href="evals/account-state/README.md">account-state fixture</a> measures whether a blind reviewer reaches source-backed authorization conclusions. The fixture has its own tests for the sample application’s behavior.</p>
         </section>
 
         <section id="metrics">
           <h2>Code metrics</h2>
-          <p>Line counts after the changes listed in <a href="#changes">Changes applied</a> (10 December 2026). Two modules hold 68% of production Python.</p>
+          <p>Line counts for the 18 December 2026 update. Two modules hold 68% of production Python.</p>
           <div class="table-wrap"><table><thead><tr><th>File</th><th class="num">Lines</th><th>Relative size</th></tr></thead><tbody>
             <tr><td><code>scripts/session_state.py</code></td><td class="num">2,559</td><td><span class="bar" style="width:100%"></span></td></tr>
-            <tr><td><code>scripts/review_common.py</code></td><td class="num">1,725</td><td><span class="bar" style="width:67%"></span></td></tr>
-            <tr><td><code>scripts/render_reports.py</code></td><td class="num">1,007</td><td><span class="bar" style="width:40%"></span></td></tr>
+            <tr><td><code>scripts/review_common.py</code></td><td class="num">1,739</td><td><span class="bar" style="width:68%"></span></td></tr>
+            <tr><td><code>scripts/render_reports.py</code></td><td class="num">1,049</td><td><span class="bar" style="width:41%"></span></td></tr>
             <tr><td><code>scripts/review_inventory.py</code></td><td class="num">305</td><td><span class="bar" style="width:12%"></span></td></tr>
             <tr><td><code>scripts/init_review.py</code></td><td class="num">212</td><td><span class="bar" style="width:8.4%"></span></td></tr>
             <tr><td><code>scripts/merge_challenges.py</code></td><td class="num">120</td><td><span class="bar" style="width:4.7%"></span></td></tr>
@@ -303,11 +305,11 @@ python3 scripts/check_report_links.py Knowledge/site</code></pre>
             <tr><td><code>scripts/inventory_sources.py</code>, <code>validate_review.py</code></td><td class="num">66 each</td><td><span class="bar" style="width:2.6%"></span></td></tr>
           </tbody></table></div>
           <div class="metrics" style="margin-top:1rem">
-            <div class="metric"><b>6,255</b><span>production Python lines</span></div>
-            <div class="metric"><b>2,443</b><span>test lines (28 + 28 + 31 test methods)</span></div>
-            <div class="metric"><b>~16.5k</b><span>words across SKILL.md and 16 references</span></div>
+            <div class="metric"><b>6,311</b><span>production Python lines</span></div>
+            <div class="metric"><b>2,495</b><span>lines across three regression test modules</span></div>
+            <div class="metric"><b>~16.8k</b><span>words across SKILL.md and 16 references</span></div>
           </div>
-          <p class="small">The full suite takes about 66 seconds locally, mostly because tests create real Git repositories. SKILL.md alone is 539 lines and loads on every invocation.</p>
+          <p class="small">These counts cover the Python files in <code>scripts/</code>. <code>SKILL.md</code> is 546 lines.</p>
         </section>
 
         <section id="strengths">
@@ -324,11 +326,11 @@ python3 scripts/check_report_links.py Knowledge/site</code></pre>
 
         <section id="review">
           <h2>Review findings: what to fix</h2>
-          <p>Verified against the source on 10 December 2026. Ordered by impact on the tool's stated goals (completeness and trustworthy evidence), not by security severity of the tool itself.</p>
+          <p>Findings from the 10 December 2026 project review. Priorities reflect the impact on review completeness and trustworthy evidence.</p>
           <div class="table-wrap"><table><thead><tr><th>Priority</th><th>Issue</th><th>Evidence</th><th>Suggested fix</th><th>Status</th></tr></thead><tbody>
             <tr><td><span class="tag red">High</span></td><td><b>Entry-point hints miss the main Java, PHP, Python, Ruby and .NET frameworks.</b> <code>.java</code>, <code>.kt</code>, <code>.php</code>, <code>.rb</code>, <code>.cs</code> are scanned, but the regex only matches Express/Flask/FastAPI/Go styles. Tested: <code>@GetMapping</code>, <code>@RequestMapping</code>, <code>Route::get</code>, Django <code>path(</code>, ASP.NET <code>[HttpGet]</code>, Rails <code>get "/x", to:</code> all return no match.</td><td><code>scripts/review_inventory.py:126-132</code></td><td>Add Spring/JAX-RS annotations (<code>@(Get|Post|Put|Delete|Patch|Request)Mapping</code>, <code>@Path</code>), Laravel <code>Route::</code>, Django <code>urls.py</code> <code>path/re_path</code>, ASP.NET <code>[Http*]</code>/<code>Map(Get|Post)</code>, Rails <code>config/routes.rb</code>, NestJS <code>@Get()</code>, plus message listeners (<code>@KafkaListener</code>, <code>@RabbitListener</code>, <code>@Scheduled</code>). Add one test per framework.</td><td><span class="tag green">Fixed</span></td></tr>
-            <tr><td><span class="tag red">High</span></td><td><b>No tests measure review quality.</b> The tests verify bookkeeping (schemas, seals, links), not whether the skill finds real vulnerabilities or avoids false positives.</td><td><code>scripts/test_*.py</code></td><td>Add an evaluation set: deliberately vulnerable apps with known issues (for example OWASP Benchmark, Juice Shop, a small in-repo fixture) and score recall/precision of <code>CONFIRMED</code> findings across skill versions.</td><td><span class="tag gold">Open</span></td></tr>
-            <tr><td><span class="tag">Low</span></td><td><b>No commits yet.</b> All files are staged on <code>main</code> with no history, so there is nothing to roll back to and no release tags.</td><td><code>git log</code> — empty</td><td>Make the first commit, then tag releases. Users run the tests locally with <code>python3 -m unittest discover -s scripts -p 'test_*.py'</code>; the skill runs inside chat sessions, so a CI pipeline is not needed.</td><td><span class="tag gold">First commit pending</span></td></tr>
+            <tr><td><span class="tag red">High</span></td><td><b>Review quality lacked an evaluation.</b> The project now has one manually scored authorization fixture.</td><td><a href="evals/account-state/README.md">Account-state scoring guide</a></td><td>Expand the evaluation to more review cases and record results across skill versions.</td><td><span class="tag gold">Partly addressed</span></td></tr>
+            <tr><td><span class="tag">Low</span></td><td><b>Git history was missing at the time of review.</b> The initial commit is now on <code>main</code>.</td><td><code>git log</code> shows the initial commit <code>bda3998</code>.</td><td>Track release tags in the version marker item below.</td><td><span class="tag green">Fixed</span></td></tr>
             <tr><td><span class="tag gold">Medium</span></td><td><b>Licensor is not named.</b> PolyForm Noncommercial expects <code>Required Notice:</code> lines identifying the licensor; without one, it is unclear who grants the license. The README's License section also sits between two Installation subsections.</td><td><code>LICENSE</code>; <code>README.md</code> “License”</td><td>Add <code>Required Notice: Copyright &lt;year&gt; &lt;name&gt;</code> to LICENSE and move the README section to the end.</td><td><span class="tag green">Fixed</span></td></tr>
             <tr><td><span class="tag gold">Medium</span></td><td><b>Windows breaks.</b> <code>session_state.py</code> imports <code>fcntl</code> at module level; <code>validate_review.py --project-dir</code> imports it, so both fail with <code>ModuleNotFoundError</code> on Windows.</td><td><code>scripts/session_state.py:11, 227-236</code></td><td>Use <code>msvcrt.locking</code> on Windows behind a small lock helper, or document POSIX-only support.</td><td><span class="tag green">Fixed (not yet run on Windows)</span></td></tr>
             <tr><td><span class="tag gold">Medium</span></td><td><b>Inventory scales poorly.</b> One <code>git show</code> process per source file; every matching line becomes a separate <code>ENTRY_POINT</code> obligation, so a controller with 40 routes adds 40 rows.</td><td><code>scripts/review_inventory.py:196-201</code></td><td>Stream blobs with one <code>git cat-file --batch</code> process; group hints per file with a list of line numbers.</td><td><span class="tag green">Fixed</span></td></tr>
@@ -340,12 +342,11 @@ python3 scripts/check_report_links.py Knowledge/site</code></pre>
             <tr><td><span class="tag">Low</span></td><td><b>Report hardening.</b> Generated pages hold sensitive findings but set no Content-Security-Policy; <code>jira-cross-reference.json.base_url</code> is only type-checked.</td><td><code>assets/report-template.html</code>; <code>scripts/review_common.py:1031</code></td><td>Add a CSP meta tag (inline styles + the one script hash) and require an <code>https://</code> base URL.</td><td><span class="tag green">Fixed</span></td></tr>
             <tr><td><span class="tag">Low</span></td><td><b>No version marker.</b> Users who <code>git pull</code> cannot tell whether a skill update changes the artifact or checkpoint contract.</td><td><code>README.md</code>, <code>SKILL.md</code></td><td>Tag releases, add a <code>CHANGELOG.md</code>, and print the skill version into <code>review-manifest.json</code>.</td><td><span class="tag gold">Partly: CHANGELOG added</span></td></tr>
           </tbody></table></div>
-          <div class="callout amber"><strong>Biggest gap:</strong> the project proves its records are consistent, but not that its reviews are good. A small benchmark with known answers would show whether rule changes improve findings or only add process.</div>
         </section>
 
         <section id="changes">
           <h2>Changes applied</h2>
-          <p>Made on 10 December 2026 after this review. All 87 tests pass, including 5 new regression tests. Nothing has been committed.</p>
+          <p>The initial commit included the changes from 10 December 2026. The 14 December update documented authorization decisions, added the account-state review fixture, and surfaced completion status on the generated findings page.</p>
           <div class="table-wrap"><table><thead><tr><th>Area</th><th>Change</th><th>Files</th></tr></thead><tbody>
             <tr><td>Entry-point hints</td><td>Patterns for Spring MVC/WebFlux, JAX-RS, servlets, NestJS, Laravel, Django, ASP.NET attributes and minimal APIs, Rails/Sinatra, and Kafka/Rabbit/JMS/SQS/scheduler listeners. <code>.mjs</code>, <code>.cjs</code> and <code>.scala</code> are scanned. A test covers nine frameworks; spot checks confirm no match on <code>os.path.join</code> or <code>require("path")</code>.</td><td><code>scripts/review_inventory.py</code>, <code>scripts/test_completeness.py</code></td></tr>
             <tr><td>Inventory speed</td><td>Blobs are read through one <code>git cat-file --batch</code> process. On a synthetic 3,000-file repository, the whole inventory took 1.7 s; the old per-file <code>git show</code> reads alone took 97 s.</td><td><code>scripts/review_inventory.py</code></td></tr>
@@ -369,7 +370,7 @@ python3 scripts/check_report_links.py Knowledge/site</code></pre>
             <li><b>Cross-platform lock</b> <span class="tag green">Done</span> — a <code>file_lock()</code> helper using <code>fcntl</code> or <code>msvcrt</code>.</li>
             <li><b>Faster inventory</b> <span class="tag green">Done</span> — <code>git cat-file --batch</code> streaming and per-file hint grouping, with a timing test on a synthetic 5,000-file repo.</li>
             <li><b>Example bundle</b> — a small sanitized <code>examples/Knowledge/</code> with its rendered <code>site/</code>, so new users see the output before running a review; it also serves as a render regression fixture.</li>
-            <li><b>Quality evaluation</b> — a fixture app with seeded vulnerabilities plus decoys (safe code that looks dangerous) and a script that scores a finished bundle against the answer key.</li>
+            <li><b>Quality evaluation</b> — extend the account-state fixture and its scoring guide with additional cases.</li>
             <li><b>Housekeeping</b> <span class="tag green">Done</span> — LICENSE notice, README ordering, <code>shlex.quote</code>, <code>--end-of-options</code>, CSP meta, CHANGELOG and version field.</li>
           </ol>
         </section>
@@ -378,9 +379,9 @@ python3 scripts/check_report_links.py Knowledge/site</code></pre>
           <h2>Source basis and report scope</h2>
           <p>This is a <strong>project and architecture analysis</strong> of the folder. It describes the shipped workflow, code organization, data contracts, operation, and tests. It is not a security assessment of an application reviewed by this skill.</p>
           <p>Primary sources: <a href="README.md">README.md</a>, <a href="SKILL.md">SKILL.md</a>, the 16 retained <code>references/</code> guides, all 10 production Python files in <code>scripts/</code>, the three test modules, <a href="assets/report-template.html">report-template.html</a>, and <a href="agents/openai.yaml">openai.yaml</a>.</p>
-          <p class="small">Generated 10 December 2026 from the current local working tree. The HTML is standalone: styles and its small table-filter script are embedded, and no network resource is required to read it.</p>
+          <p class="small">Originally written on 10 December 2026. The 18 December update reflects the workflow and repository contents at <code>ee160f7</code>. The page embeds its styles and file filter for offline use.</p>
         </section>
-        <p class="footer">Secure Review project analysis · Local file: <code>project-analysis.html</code></p>
+        <p class="footer">Application Secure Review project analysis · Local file: <code>project-analysis.html</code></p>
       </main>
     </div>
   </div>

@@ -11,7 +11,7 @@ description: >
   bundle and never treats missing validation alone as a vulnerability.
 ---
 
-# Secure Review
+# Application Secure Review
 
 Perform a context-first, evidence-gated security review. Keep canonical facts in
 structured JSON and derive the HTML site from those facts.
