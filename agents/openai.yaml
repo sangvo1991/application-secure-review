@@ -1,4 +1,4 @@
 interface:
-  display_name: "Application Secure Review"
+  display_name: "Application Secure View"
   short_description: "Evidence-gated white-box security reviews"
-  default_prompt: "Use $secure-review to perform an evidence-gated white-box security review of this project."
+  default_prompt: "Use $application-secure-view to perform an evidence-gated white-box security review of this project."

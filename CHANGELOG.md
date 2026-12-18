@@ -15,6 +15,8 @@ Entries that change a JSON artifact or checkpoint contract are marked **Contract
 - Content-Security-Policy and `no-referrer` policy in generated report pages.
 
 ### Changed
+- The skill is now named `application-secure-view`. Existing installations use the
+  new directory name and invocation commands described in the [README](README.md#update-an-existing-installation).
 - `LICENSE` names the licensor in a `Required Notice` line.
 - **Contract:** a file with several registration matches now yields one
   `ENTRY_POINT` obligation listing every matching line as evidence, instead of

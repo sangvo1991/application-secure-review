@@ -231,8 +231,8 @@ Run:
 python3 scripts/session_state.py resume-command --project-dir <project-dir>
 ```
 
-The generated shell-quoted command uses `claude` plus `/secure-review` on Claude
-Code, or `codex` plus `$secure-review` on Codex. It names the seal and resumes
+The generated shell-quoted command uses `claude` plus `/application-secure-view` on
+Claude Code, or `codex` plus `$application-secure-view` on Codex. It names the seal and resumes
 through `--mode new-session`. The command must run under a different non-empty host
 session identity; the same runtime identity is rejected. A new run ID resets
 per-run usage but retains historical ledger entries. Use this path only when

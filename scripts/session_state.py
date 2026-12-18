@@ -72,6 +72,7 @@ MAX_DISPATCHES_PER_CHECKPOINT = 2
 MAX_DISPATCHES_PER_SESSION = 6
 MAX_PATHS_PER_UNIT = 20
 HOSTS = {"claude", "codex"}
+SKILL_NAME = "application-secure-view"
 PROJECT_ID_RE = re.compile(r"^srp-[a-z0-9][a-z0-9-]{5,}$")
 INTAKE_ID_RE = re.compile(r"^sri-[a-z0-9][a-z0-9-]{5,}$")
 FULL_REVISION_RE = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
@@ -110,7 +111,7 @@ def _new_run_id() -> str:
 def _normalize_host(value: str) -> str:
     host = value.strip().lower()
     if host not in HOSTS:
-        raise ValueError("secure-review host must be 'claude' or 'codex'")
+        raise ValueError(f"{SKILL_NAME} host must be 'claude' or 'codex'")
     return host
 
 
@@ -1736,7 +1737,7 @@ def resume_command(project_dir: Path) -> str:
     host = _checkpoint_host(checkpoint, project_dir)
     seal_id = checkpoint["checkpoint_seal"]["id"]
     bootstrap_name = _bootstrap_name(host)
-    invocation = "/secure-review" if host == "claude" else "$secure-review"
+    invocation = f"/{SKILL_NAME}" if host == "claude" else f"${SKILL_NAME}"
     prompt = (
         f"{invocation} Resume only project_id {checkpoint['project_id']} from "
         f"{_checkpoint_path(project_dir)} at seal {seal_id}. Read {bootstrap_name} first; "
@@ -1805,7 +1806,7 @@ def _harness_text(
 project_id: {project_id}
 intake_id: {intake_id}
 
-This directory is the durable bootstrap for exactly one secure-review project. It is external to reviewed source repositories.
+This directory is the durable bootstrap for exactly one project reviewed with `{SKILL_NAME}`. It is external to reviewed source repositories.
 
 ## Paths
 
@@ -2297,7 +2298,7 @@ def handoff_commands(
                     f"legacy project {project_id} is already in progress; migrate it first"
                 )
         bootstrap_name = _bootstrap_name(host)
-        invocation = "/secure-review" if host == "claude" else "$secure-review"
+        invocation = f"/{SKILL_NAME}" if host == "claude" else f"${SKILL_NAME}"
         prompt = (
             f"{invocation} Resume only project_id {project_id} from "
             f"{project_dir / 'checkpoint.json'}. Read {bootstrap_name} first; run "

@@ -1,6 +1,6 @@
 # Application Secure Review
 
-Application Secure Review provides the `secure-review` skill for context-first, evidence-gated white-box security reviews in Claude Code and Codex. It reviews source at immutable Git revisions, tracks source availability and review breadth in canonical JSON, independently challenges eligible findings when authorized, and generates a self-contained HTML report site.
+Application Secure Review provides the `application-secure-view` skill for context-first, evidence-gated white-box security reviews in Claude Code and Codex. It reviews source at immutable Git revisions, tracks source availability and review breadth in canonical JSON, independently challenges eligible findings when authorized, and generates a self-contained HTML report site.
 
 It is designed to avoid a common review failure: treating missing validation, a dangerous function name, or inaccessible source as proof of a vulnerability.
 
@@ -38,10 +38,10 @@ to the project being reviewed.
 
 ```bash
 git clone https://github.com/sangvo1991/application-secure-review.git \
-  ~/.claude/skills/secure-review
+  ~/.claude/skills/application-secure-view
 ```
 
-For Codex, clone the same repository under `~/.codex/skills/secure-review` instead. Restart the host or start a new session so it discovers the skill.
+For Codex, clone the same repository under `~/.codex/skills/application-secure-view` instead. Restart the host or start a new session so it discovers the skill.
 
 ### Public repository use
 
@@ -54,7 +54,7 @@ publication procedure and [SECURITY.md](SECURITY.md) for private reporting guida
 
 ### Update an existing installation
 
-From your installed `secure-review` directory, update `origin` if it still points to the old GitHub URL.
+From your installed skill directory, update `origin` if it still points to the old GitHub URL.
 
 ```bash
 git remote set-url origin https://github.com/sangvo1991/application-secure-review.git
@@ -66,34 +66,36 @@ For SSH checkouts, use `git@github.com:sangvo1991/application-secure-review.git`
 git pull --ff-only
 ```
 
-If `~/.claude/skills/secure-review` already contains an unversioned local copy, preserve it first and compare before replacing it.
+For an installation in a `secure-review` directory, rename that directory to `application-secure-view` inside the same host's `skills` directory after pulling, then restart the host or start a new session. Existing review bootstraps can reference the old installation path. Update those script paths for reviews in progress and regenerate any saved handoff commands from the updated installation.
+
+If your existing installation is an unversioned local copy, preserve it and compare before replacing it.
 
 ## Usage
 
-Run the skill from the project workspace. Claude Code uses `/secure-review`; Codex uses `$secure-review`:
+Run the skill from the project workspace. Claude Code uses `/application-secure-view` and Codex uses `$application-secure-view`.
 
 ```text
-/secure-review
-$secure-review
+/application-secure-view
+$application-secure-view
 ```
 
 Examples:
 
 ```text
-/secure-review Review the current repository in static mode.
-$secure-review Review the current repository in static mode.
+/application-secure-view Review the current repository in static mode.
+$application-secure-view Review the current repository in static mode.
 ```
 
 ```text
-/secure-review Review the authentication changes between origin/main and HEAD.
+/application-secure-view Review the authentication changes between origin/main and HEAD.
 ```
 
 ```text
-/secure-review Challenge the findings already recorded in Knowledge/findings.json.
+/application-secure-view Challenge the findings already recorded in Knowledge/findings.json.
 ```
 
 ```text
-/secure-review Verify F-002 against the named beta environment using read-only requests only.
+/application-secure-view Verify F-002 against the named beta environment using read-only requests only.
 ```
 
 You can also supply an ID or name from a configured ticket service, or a saved
