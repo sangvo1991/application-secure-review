@@ -218,7 +218,7 @@ class SessionStateTest(unittest.TestCase):
             self.assertEqual(2, len(commands))
             self.assertIn("secure-review:srp-project-a", commands[0])
             self.assertIn("secure-review:srp-project-b", commands[1])
-            self.assertIn("/application-secure-view", commands[0])
+            self.assertIn("/application-secure-review", commands[0])
             self.assertIn("Read CLAUDE.md first", commands[0])
             self.assertNotEqual(commands[0], commands[1])
 
@@ -239,7 +239,7 @@ class SessionStateTest(unittest.TestCase):
             parsed = shlex.split(command)
             self.assertEqual("codex", parsed[0])
             self.assertEqual(project_dir.resolve(), Path(parsed[parsed.index("-C") + 1]).resolve())
-            self.assertIn("$application-secure-view", parsed[-1])
+            self.assertIn("$application-secure-review", parsed[-1])
             self.assertIn("Read AGENTS.md first", parsed[-1])
             self.assertTrue((project_dir / "AGENTS.md").exists())
             self.assertFalse((project_dir / "CLAUDE.md").exists())
@@ -705,7 +705,7 @@ class SessionStateTest(unittest.TestCase):
 
             self.assertTrue(command.startswith("cd "))
             self.assertIn(" claude ", command)
-            self.assertIn("/application-secure-view", command)
+            self.assertIn("/application-secure-review", command)
             self.assertIn("Read CLAUDE.md first", command)
             self.assertIn(f"--expected-seal {seal_id}", command)
 
@@ -746,7 +746,7 @@ class SessionStateTest(unittest.TestCase):
 
             self.assertEqual("codex", parsed[0])
             self.assertEqual(str(project_dir), parsed[parsed.index("-C") + 1])
-            self.assertIn("$application-secure-view", parsed[-1])
+            self.assertIn("$application-secure-review", parsed[-1])
             self.assertIn("Read AGENTS.md first", parsed[-1])
             self.assertIn(f"--expected-seal {seal_id}", parsed[-1])
 

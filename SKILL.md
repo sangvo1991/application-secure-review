@@ -1,5 +1,5 @@
 ---
-name: application-secure-view
+name: application-secure-review
 description: >
   Perform evidence-gated white-box security reviews of repositories, scoped paths,
   diffs, or existing findings. Use for full or static source reviews, threat and
@@ -11,7 +11,7 @@ description: >
   bundle and never treats missing validation alone as a vulnerability.
 ---
 
-# Application Secure View
+# Application Secure Review
 
 Perform a context-first, evidence-gated security review. Keep canonical facts in
 structured JSON and derive the HTML site from those facts.
@@ -28,13 +28,13 @@ Follow the lookup, completeness, and provenance guidance in
 Saved `.mht`/`.mhtml` input remains supported independently of ticket-service access;
 do not require a live ticket lookup to use a supplied export.
 
-Example Codex requests (use `/application-secure-view` in Claude Code; ticket examples
+Example Codex requests (use `/application-secure-review` in Claude Code; ticket examples
 require a configured read-only service):
 
 ```text
-$application-secure-view 12345
-$application-secure-view "Example service security assessment"
-$application-secure-view /path/to/ticket.mhtml
+$application-secure-review 12345
+$application-secure-review "Example service security assessment"
+$application-secure-review /path/to/ticket.mhtml
 ```
 
 ## First gate: classify projects and route sessions
@@ -75,12 +75,12 @@ projects—or this session is already bound—print one new-session handoff comm
 project and stop without starting review. A skill cannot switch the user's
 interactive session itself.
 
-The same `application-secure-view` skill supports both hosts. Detect the active host from
+The same `application-secure-review` skill supports both hosts. Detect the active host from
 its runtime environment; set `SECURE_REVIEW_HOST=claude` or
 `SECURE_REVIEW_HOST=codex` only when running lifecycle scripts outside the host or
 when detection is ambiguous. Use `CLAUDE.md` as the generated external bootstrap in
 Claude Code and `AGENTS.md` as the generated external bootstrap in Codex. Invoke
-this skill as `/application-secure-view` in Claude Code and `$application-secure-view` in Codex.
+this skill as `/application-secure-review` in Claude Code and `$application-secure-review` in Codex.
 
 ## Source-first evidence and completeness
 
